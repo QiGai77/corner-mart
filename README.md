@@ -9,7 +9,7 @@
 [![Play](https://img.shields.io/badge/▶_在线试玩-GitHub_Pages-E5533D?style=for-the-badge)](https://qigai77.github.io/corner-mart/)
 ![Three.js](https://img.shields.io/badge/Three.js-r159-3B2A20?style=for-the-badge&logo=threedotjs)
 ![Single File](https://img.shields.io/badge/单文件-零构建-8FD3B6?style=for-the-badge)
-![Version](https://img.shields.io/badge/version-v0.6.1-F2C14E?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v0.7-F2C14E?style=for-the-badge)
 
 </div>
 
@@ -76,6 +76,8 @@
 | `F` | 对小偷喊“站住！” |
 | `Esc` / `M` | 关闭界面 / 静音 |
 
+**手机 / 平板**（横屏）：左下摇杆走路（推到底是跑），右半屏滑动转视角，右下大按钮扫码 / 按住蓄力扔，旁边是「抓/用」「放下」「调价」「半价」「站住」。
+
 ## 运行
 
 不需要安装、不需要构建，就一个 `index.html`：
@@ -108,7 +110,7 @@ DESIGN.md         玩法设计文档
 
 ## 路线图
 
-- [ ] 手机触屏摇杆
+- [x] 手机触屏操作
 - [ ] 称重散装水果、关东煮 / 烤肠机、啤酒查身份证
 - [ ] 批发行情与节日商品
 - [ ] 怪任务、成就贴纸墙、沙盒模式

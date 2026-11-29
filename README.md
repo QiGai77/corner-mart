@@ -9,7 +9,7 @@
 [![Play](https://img.shields.io/badge/▶_在线试玩-GitHub_Pages-E5533D?style=for-the-badge)](https://qigai77.github.io/corner-mart/)
 ![Three.js](https://img.shields.io/badge/Three.js-r159-3B2A20?style=for-the-badge&logo=threedotjs)
 ![Single File](https://img.shields.io/badge/单文件-零构建-8FD3B6?style=for-the-badge)
-![Version](https://img.shields.io/badge/version-v0.6-F2C14E?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v0.6.1-F2C14E?style=for-the-badge)
 
 </div>
 
@@ -66,7 +66,8 @@
 | 按键 | 作用 |
 |---|---|
 | `W` `A` `S` `D` / `Shift` | 移动 / 跑 |
-| 移动鼠标 | 转视角（单击可锁定鼠标；手机平板可用陀螺仪） |
+| 移动鼠标 | 转视角（先点一下画面锁定鼠标；左侧“视角设置”可调灵敏度、关镜头晃动；手机平板可用陀螺仪） |
+| `←` `→` / `J` `L` | 键盘转身 |
 | `左键` | 扫码、上架、使用道具；按住蓄力扔 |
 | `E` | 抓起 / 放下任何东西、用电脑、翻门牌、坐购物车 |
 | `右键` | 放下手里的东西 |

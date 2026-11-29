@@ -280,6 +280,15 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 #chaos b{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,#E5533D 0 8px,#F2C14E 8px 16px);transition:width .3s}
 #chaos.hot{animation:sh .5s infinite;background:#FFE1DA}
 #combo{top:290px}#mute{top:356px}
+#setBtn{position:absolute;left:150px;top:356px;pointer-events:auto;background:var(--cream);border:3px solid var(--ink);border-radius:10px;box-shadow:0 4px 0 var(--ink);font:900 15px var(--fb);padding:6px 12px;min-height:44px}
+#lockHint{position:fixed;left:50%;top:58%;transform:translateX(-50%);background:rgba(59,42,32,.82);color:#FFF6E6;padding:8px 16px;border-radius:10px;font-size:17px;font-weight:900;pointer-events:none;z-index:4;display:none}
+#setPanel{position:fixed;left:24px;top:410px;width:300px;background:var(--paper);border:4px solid var(--ink);border-radius:14px;padding:18px 18px 12px;z-index:12;display:none;font-size:16px}
+#setPanel.show{display:block;animation:pop .25s}
+#setPanel h4{font:400 26px var(--fh);margin-bottom:8px}
+#setPanel label{display:block;margin:10px 0;cursor:pointer}
+#setPanel input[type=range]{width:100%;accent-color:#E5533D}
+#setPanel input[type=checkbox]{width:18px;height:18px;vertical-align:-3px;accent-color:#E5533D;margin-right:6px}
+#setPanel p{font-size:13px;color:#7a6a58;margin-top:6px}
 #wanted{position:absolute;left:24px;top:236px;display:flex;align-items:center;gap:8px;background:#FFE1DA;border:3.5px solid var(--ink);border-radius:10px;padding:4px 12px;font-size:16px;font-weight:900;transform:rotate(1deg);animation:wob 1.2s infinite}
 #wanted svg{width:24px;height:24px}
 #cctv{position:fixed;right:24px;bottom:70px;width:320px;height:180px;border:5px solid var(--ink);border-radius:10px;display:none;box-shadow:0 6px 0 rgba(59,42,32,.35)}
@@ -301,7 +310,7 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
   <div id="cctv"><b>店内监控</b><span id="cctvTxt"></span><i class="rec"></i></div>
   <div id="chaos" class="drop"><span>混乱值</span><i><b id="chaosBar"></b></i></div>
   <div id="combo" class="drop">连击<b id="comboN">×3</b><div class="heat"><i id="comboHeat"></i></div></div>
-  <button id="mute" title="静音 (M)">音效 开</button>
+  <button id="mute" title="静音 (M)">音效 开</button><button id="setBtn">视角设置</button>
   <div id="clockBox" class="drop">
     <svg id="dial" viewBox="-45 -45 90 90"><circle r="41" fill="#FFF6E6" stroke="#3B2A20" stroke-width="4"/><circle r="32" fill="#fff" stroke="#3B2A20" stroke-width="2"/>
       <g stroke="#3B2A20" stroke-width="3"><line y1="-28" y2="-32"/><line y1="28" y2="32"/><line x1="28" x2="32"/><line x1="-28" x2="-32"/></g>
@@ -321,6 +330,15 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
   <div id="keys"><span><kbd>WASD</kbd>走</span><span><kbd>鼠标</kbd>看</span><span><kbd>Q</kbd>半价标</span><span><kbd>E</kbd>抓任何东西</span><span><kbd>按住左键</kbd>扔</span><span><kbd>R</kbd>调价</span><span><kbd>F</kbd>站住</span><span><kbd>出门</kbd>上街</span><span><kbd>Esc</kbd>暂停</span></div>
 </div>
 <div id="banner"></div>
+<div id="lockHint">点一下画面锁定鼠标，转视角更稳</div>
+<div id="setPanel" class="soft"><button class="x" id="setClose">×</button><h4>视角设置</h4>
+  <label>灵敏度 <b id="sensV">1.0</b><input type="range" id="sens" min="0.3" max="2.5" step="0.1" value="1"></label>
+  <label><input type="checkbox" id="optSmooth" checked> 平滑转动（减少抖动）</label>
+  <label><input type="checkbox" id="optBob" checked> 走路镜头晃动</label>
+  <label><input type="checkbox" id="optEdge"> 鼠标到屏幕边缘继续转</label>
+  <label><input type="checkbox" id="optInvert"> 上下反转</label>
+  <label id="gyroRow"><input type="checkbox" id="optGyro"> 陀螺仪转视角（手机/平板）</label>
+  <p>也可以用 ← → 或 J / L 键转身。</p></div>
 
 <div class="ovl" id="start"><div id="startBg"></div>
   <div id="awn"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -328,14 +346,14 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
   <div id="hang"><button id="startBtn">开始营业<small>OPEN · 点击翻牌</small></button></div>
   <div class="btns"><button id="helpBtn">操作说明</button></div>
   <div id="helpBox" class="soft">
-    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>Shift</kbd> 跑，移动鼠标转视角（鼠标到屏幕边缘会继续转），手机平板可以用陀螺仪转<br>
+    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>Shift</kbd> 跑，点一下画面锁定鼠标后移动鼠标转视角；转得晕可以在左边“视角设置”里调灵敏度、关掉镜头晃动。手机平板可用陀螺仪<br>
     <kbd>左键</kbd> 扫码商品，或把箱子里的货一件件上架<br>
     <kbd>E</kbd> 拿起放下箱子、用电脑、翻门牌开门 · <kbd>R</kbd> 对准价签调价<br>
     <kbd>F</kbd> 对小偷喊“站住！”（喊错人扣口碑）· <kbd>M</kbd> 静音<br>
     连续找对零钱会攒连击，连击越高小费越多。<br><kbd>E</kbd> 能抓起任何东西，包括顾客；<kbd>按住左键</kbd> 蓄力扔出去。把小偷扔出店门有奖励，乱扔顾客会掉口碑、有人报警。<br>面包、牛奶、鸡蛋会过期：临期的对准货架按 <kbd>Q</kbd> 贴半价，过期的扔进垃圾桶。冰淇淋只能放冷冻柜。有顾客点名要货时，拿给他或直接扔给他。<br>推开店门就能上街：发传单拉客、坐购物车狂飙、踢消防栓、去对面 7-Twelve 捣乱。电脑里能买香蕉皮、喇叭、水枪等恶搞道具。在街上乱来会被大妈通缉，躲回店里就消停。
   </div>
   <div id="note">老板守则：<br><em>找零别出错！</em></div>
-  <div id="ver">v0.6 · 街角超市</div>
+  <div id="ver">v0.6.1 · 街角超市</div>
 </div>
 
 <div class="ovl" id="pc"><div class="crt soft"><div class="glass"><div class="desk"><div class="win">
@@ -561,25 +579,47 @@ function updateMelt(dt) {
 // ---------- controls: free mouse look + gyro ----------
 const gyro = { on: false, a: null, b: null };
 function gyroEnable() {
-  if (typeof DeviceOrientationEvent === 'undefined') return;
+  if (typeof DeviceOrientationEvent === 'undefined' || !isTouch()) return; LOOK.gyro = true;
   const go = () => { gyro.on = true; };
   try { if (typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') go(); }).catch(() => { }); else go(); } catch (e) { }
 }
 addEventListener('deviceorientation', e => {
-  if (!gyro.on || e.alpha == null) return;
+  if (!gyro.on || !LOOK.gyro || e.alpha == null || e.beta == null) return;
+  const land = Math.abs((screen.orientation && screen.orientation.angle) || window.orientation || 0) === 90;
+  const tilt = land ? (e.gamma || 0) * Math.sign((screen.orientation && screen.orientation.angle) || window.orientation || 1) : e.beta;
   if (gyro.a != null && G.started && !uiOpen) {
     let da = e.alpha - gyro.a; if (da > 180) da -= 360; if (da < -180) da += 360;
-    const db = e.beta - gyro.b;
-    if (Math.abs(da) < 30) player.yaw += da * Math.PI / 180;
-    if (Math.abs(db) < 30) player.pitch = clamp(player.pitch + db * Math.PI / 180 * 0.8, -1.3, 1.3);
+    let db = tilt - gyro.b;
+    if (Math.abs(da) < 0.15) da = 0; if (Math.abs(db) < 0.15) db = 0;
+    if (Math.abs(da) < 20) player.yaw += da * Math.PI / 180 * LOOK.sens;
+    if (Math.abs(db) < 20) player.pitch = clamp(player.pitch + db * Math.PI / 180 * 0.8 * LOOK.sens, -1.35, 1.35);
   }
-  gyro.a = e.alpha; gyro.b = e.beta;
+  gyro.a = e.alpha; gyro.b = tilt;
 });
+const LOOK = { sens: 1, bob: true, edge: false, smooth: true, gyro: false, invert: false };
+const view = { yaw: 0, pitch: 0, init: false };
+const isTouch = () => (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
+function lookDelta(dx, dy, base) {
+  if (!isFinite(dx) || !isFinite(dy)) return;
+  if (Math.abs(dx) > 150 || Math.abs(dy) > 150) return;
+  dx = clamp(dx, -60, 60); dy = clamp(dy, -60, 60);
+  const k = base * LOOK.sens; player.yaw -= dx * k; player.pitch = clamp(player.pitch - dy * k * (LOOK.invert ? -1 : 1), -1.35, 1.35);
+}
+function applyView(dt) {
+  if (!view.init) { view.yaw = player.yaw; view.pitch = player.pitch; view.init = true; }
+  let dy = player.yaw - view.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  const a = LOOK.smooth ? 1 - Math.exp(-28 * dt) : 1;
+  view.yaw += dy * a; view.pitch += (player.pitch - view.pitch) * a;
+  camera.rotation.set(view.pitch, view.yaw, 0);
+}
+function lockHint() { const h = $('lockHint'); if (!h) return; h.style.display = G.started && !uiOpen && !document.pointerLockElement && !G.lockFailed && !isTouch() ? 'block' : 'none'; }
+document.addEventListener('pointerlockerror', () => { G.lockFailed = true; lockHint(); });
+document.addEventListener('pointerlockchange', () => { G.skipMove = 2; lockHint(); });
 function tryLock() { if (document.pointerLockElement) return; try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (e) { } }
 function edgeTurn(dt) {
-  if (document.pointerLockElement || G.mx == null) return; const ez = 36;
-  if (G.mx < ez) player.yaw += 1.9 * dt; else if (G.mx > innerWidth - ez) player.yaw -= 1.9 * dt;
-  if (G.my < ez) player.pitch = clamp(player.pitch + 1.2 * dt, -1.3, 1.3); else if (G.my > innerHeight - ez) player.pitch = clamp(player.pitch - 1.2 * dt, -1.3, 1.3);
+  if (!LOOK.edge || document.pointerLockElement || G.mx == null) return; const ez = 50;
+  const rx = G.mx < ez ? (ez - G.mx) / ez : G.mx > innerWidth - ez ? -(G.mx - innerWidth + ez) / ez : 0;
+  player.yaw += rx * rx * Math.sign(rx) * 0.9 * dt * LOOK.sens;
 }
 // ---------- world additions ----------
 function v4Init() {
@@ -646,7 +686,7 @@ $('game').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf3e3cc);
 scene.fog = new THREE.Fog(0xf3e3cc, 20, 45);
-const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.03, 100);
+const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.03, 100);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
@@ -1786,7 +1826,7 @@ function rideUpdate(dt) {
   if (sp > 2.5) for (const c of customers.slice()) { if (c.phys) continue; const cp = c.g.position; if ((cp.x - p.x) ** 2 + (cp.z - p.z) ** 2 < 0.7) { knock(c, b.vel.clone().multiplyScalar(0.9), ++G.throwId); b.vel.multiplyScalar(0.7); if (isOut()) addWanted(0.6); } }
   for (const o of bodies) { if (o === b || o.held) continue; const op = o.obj.position; if ((op.x - p.x) ** 2 + (op.z - p.z) ** 2 < (0.5 + o.r) ** 2 && op.y < 1.2 && sp > 1.5) { o.rest = false; o.thrown = true; o.vel.copy(b.vel).multiplyScalar(1.2); o.vel.y = 3; o.tid = G.throwId; } }
   player.pos.set(p.x, 0, p.z); player.bob += dt * sp * 1.5;
-  camera.position.set(p.x - f.x * 0.25, 1.5 + Math.sin(player.bob) * 0.02 * Math.min(1, sp), p.z - f.z * 0.25); camera.rotation.set(player.pitch, player.yaw, 0);
+  camera.position.set(p.x - f.x * 0.25, 1.5 + Math.sin(player.bob) * 0.012 * Math.min(1, sp) * (LOOK.bob ? 1 : 0), p.z - f.z * 0.25); applyView(dt);
 }
 function v5Day() {
   G.rivalMess = 0; G.rivalThrown = 0; G.wanted = 0;
@@ -1817,7 +1857,7 @@ const nearCounter = () => player.pos.x < -6.4 && player.pos.z > 1.2 && player.po
 function updatePlayer(dt) {
   let fx = 0, fz = 0;
   if (keys.KeyW || keys.ArrowUp) fz -= 1; if (keys.KeyS || keys.ArrowDown) fz += 1; if (keys.KeyA) fx -= 1; if (keys.KeyD) fx += 1;
-  if (keys.ArrowLeft) player.yaw += dt * 2; if (keys.ArrowRight) player.yaw -= dt * 2;
+  if (keys.ArrowLeft || keys.KeyJ) player.yaw += dt * 1.6 * LOOK.sens; if (keys.ArrowRight || keys.KeyL) player.yaw -= dt * 1.6 * LOOK.sens;
   const len = Math.hypot(fx, fz), sp = (keys.ShiftLeft || keys.ShiftRight ? 5.2 : 3.2) * (G.hold ? 0.85 : 1);
   if (len) {
     fx /= len; fz /= len; const s = Math.sin(player.yaw), co = Math.cos(player.yaw);
@@ -1826,9 +1866,9 @@ function updatePlayer(dt) {
     if (!blocked(player.pos.x, player.pos.z + mz)) player.pos.z += mz;
     player.bob += dt * sp * 2.4; player.stepT -= dt * sp; if (player.stepT <= 0) { player.stepT = 1.6; SFX.step(); }
   }
-  camera.position.set(player.pos.x, 1.62 + Math.sin(player.bob) * 0.035, player.pos.z);
-  camera.rotation.set(player.pitch, player.yaw, 0);
-  vm.position.set(Math.cos(player.bob / 2) * 0.012, Math.abs(Math.sin(player.bob / 2)) * 0.012, 0);
+  const bb = LOOK.bob ? 1 : 0; camera.position.set(player.pos.x, 1.62 + Math.sin(player.bob) * 0.018 * bb, player.pos.z);
+  applyView(dt);
+  vm.position.set(Math.cos(player.bob / 2) * 0.01 * bb, Math.abs(Math.sin(player.bob / 2)) * 0.01 * bb, vm.position.z);
 }
 
 // ---------- input ----------
@@ -1837,16 +1877,21 @@ const cv = renderer.domElement;
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('mousedown', e => { initAudio(); if (uiOpen || !G.started) return; tryLock(); if (e.button === 2) { if (G.grab) dropGrab(); return; } if (e.button !== 0) return; if (wantCharge()) { G.charging = true; G.charge = 0; } else primary(); });
 addEventListener('mousemove', e => {
+  const locked = document.pointerLockElement === cv;
+  let dx = e.movementX, dy = e.movementY;
+  if (!locked) { if (G.lastMX == null || e.clientX == null) { dx = 0; dy = 0; } else { dx = e.clientX - G.lastMX; dy = e.clientY - G.lastMY; } G.lastMX = e.clientX; G.lastMY = e.clientY; }
   G.mx = e.clientX; G.my = e.clientY;
   if (uiOpen || !G.started) return;
-  const sens = document.pointerLockElement === cv ? 0.0022 : 0.0032;
-  player.yaw -= (e.movementX || 0) * sens; player.pitch = clamp(player.pitch - (e.movementY || 0) * sens, -1.3, 1.3);
+  if (G.skipMove > 0) { G.skipMove--; return; }
+  lookDelta(dx || 0, dy || 0, locked ? 0.0021 : 0.0028);
 });
-addEventListener('mouseout', e => { if (!e.relatedTarget) G.mx = null; });
+addEventListener('mouseout', e => { if (!e.relatedTarget) { G.mx = null; G.lastMX = null; } });
+addEventListener('mouseover', () => { G.lastMX = null; });
 addEventListener('mouseup', e => { if (G.charging && e.button === 0) { G.charging = false; doThrow(); } });
 cv.addEventListener('dblclick', () => { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (e) { } });
 addEventListener('keydown', e => {
   keys[e.code] = true; initAudio();
+  if (e.code === 'Escape' && uiOpen === 'set') { $('setClose').onclick(); return; }
   if (e.code === 'Escape') { if (uiOpen && uiOpen !== 'start' && uiOpen !== 'end') closeOverlay(); return; }
   if (e.code === 'KeyM') { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.5; $('mute').textContent = muted ? '音效 关' : '音效 开'; }
   if (uiOpen === 'card') { if (/^Digit\d$/.test(e.code)) cardKey(e.code.slice(5)); else if (e.code === 'Period' || e.code === 'NumpadDecimal') cardKey('.'); else if (e.code === 'Backspace') cardKey('⌫'); else if (e.code === 'Enter') cardKey('OK'); return; }
@@ -1854,7 +1899,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyE') interact(); if (e.code === 'KeyF') shout(); if (e.code === 'KeyR') pricing(); if (e.code === 'KeyQ') discountAim();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; dragging = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; dragging = false; G.lastMX = null; });
 
 // ---------- aiming ----------
 const ray = new THREE.Raycaster(); let aim = null;
@@ -2219,7 +2264,8 @@ function loop(now) {
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (G.slow > 0) { G.slow -= dt; dt *= 0.3; }
   if (G.started) {
-    if (!uiOpen) { if (G.ride) rideUpdate(dt); else updatePlayer(dt); edgeTurn(dt); } else camera.rotation.set(player.pitch, player.yaw, 0);
+    if (!uiOpen) { if (G.ride) rideUpdate(dt); else updatePlayer(dt); edgeTurn(dt); } else applyView(dt);
+    lockHint();
     camRight.set(1, 0, 0).applyQuaternion(camera.quaternion);
     if (uiOpen !== 'end') updateDay(dt);
     for (const c of customers.slice()) updateCustomer(c, dt);
@@ -2241,6 +2287,12 @@ camera.position.set(1.5, 1.62, 4.6);
 requestAnimationFrame(loop);
 
 // ---------- DOM wiring ----------
+function syncSet() { $('sensV').textContent = LOOK.sens.toFixed(1); $('sens').value = LOOK.sens; $('optSmooth').checked = LOOK.smooth; $('optBob').checked = LOOK.bob; $('optEdge').checked = LOOK.edge; $('optInvert').checked = LOOK.invert; $('optGyro').checked = LOOK.gyro; $('gyroRow').style.display = isTouch() ? 'block' : 'none'; }
+$('setBtn').onclick = e => { e.stopPropagation(); const p = $('setPanel'); const open = !p.classList.contains('show'); p.classList.toggle('show', open); uiOpen = open ? 'set' : (uiOpen === 'set' ? null : uiOpen); try { if (open && document.pointerLockElement) document.exitPointerLock(); } catch (er) { } syncSet(); };
+$('setClose').onclick = () => { $('setPanel').classList.remove('show'); if (uiOpen === 'set') uiOpen = null; G.lastMX = null; };
+$('sens').oninput = e => { LOOK.sens = +e.target.value; syncSet(); };
+$('optSmooth').onchange = e => LOOK.smooth = e.target.checked; $('optBob').onchange = e => LOOK.bob = e.target.checked; $('optEdge').onchange = e => LOOK.edge = e.target.checked; $('optInvert').onchange = e => LOOK.invert = e.target.checked;
+$('optGyro').onchange = e => { LOOK.gyro = e.target.checked; if (LOOK.gyro) { gyro.a = null; gyroEnable(); } };
 $('startBtn').onclick = () => { initAudio(); gyroEnable(); tryLock(); G.started = true; closeOverlay(); startDay(); setHold(); };
 $('helpBtn').onclick = () => $('helpBox').classList.toggle('show');
 $('nextDay').onclick = () => { G.day++; closeOverlay(); startDay(); };

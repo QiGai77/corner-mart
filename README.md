@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="fp_checkout.png" alt="街角超市" width="100%">
+<img src="docs/images/v0.6/fp_checkout.png" alt="街角超市" width="100%">
 
 # 🛒 街角超市 · Corner Mart
 
@@ -8,8 +8,8 @@
 
 [![Play](https://img.shields.io/badge/▶_在线试玩-GitHub_Pages-E5533D?style=for-the-badge)](https://qigai77.github.io/corner-mart/)
 ![Three.js](https://img.shields.io/badge/Three.js-r159-3B2A20?style=for-the-badge&logo=threedotjs)
-![Single File](https://img.shields.io/badge/单文件-零构建-8FD3B6?style=for-the-badge)
-![Version](https://img.shields.io/badge/version-v0.8-F2C14E?style=for-the-badge)
+![No Build](https://img.shields.io/badge/ES_Modules-零构建-8FD3B6?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v0.9-F2C14E?style=for-the-badge)
 
 </div>
 
@@ -27,13 +27,27 @@
 
 | 扫码收银 | 抱箱上架 | 后屋进货 |
 |:---:|:---:|:---:|
-| <img src="fp_checkout.png" width="100%"> | <img src="fp_stocking.png" width="100%"> | <img src="fp_office_pc.png" width="100%"> |
+| <img src="docs/images/v0.6/fp_checkout.png" width="100%"> | <img src="docs/images/v0.6/fp_stocking.png" width="100%"> | <img src="docs/images/v0.6/fp_office_pc.png" width="100%"> |
 
 | 收银台界面 | 现金找零 | 打烊结算 |
 |:---:|:---:|:---:|
-| <img src="ui_hud.png" width="100%"> | <img src="ui_cash.png" width="100%"> | <img src="ui_end.png" width="100%"> |
+| <img src="docs/images/v0.6/ui_hud.png" width="100%"> | <img src="docs/images/v0.6/ui_cash.png" width="100%"> | <img src="docs/images/v0.6/ui_end.png" width="100%"> |
 
-<sub>截图为概念图与界面设计稿，游戏内为实时低多边形 3D 渲染。</sub>
+<sub>以上为 v0.6 概念图与界面设计稿，游戏内为实时低多边形 3D 渲染。</sub>
+
+### 各版本实机截图
+
+**v0.9** 存档、升级树、对面 7-Twelve（[全部](docs/images/v0.9/)）
+
+| 继续营业 | 升级树 | 对手页 |
+|:---:|:---:|:---:|
+| <img src="docs/images/v0.9/land915-01-start-continue.jpg" width="100%"> | <img src="docs/images/v0.9/land915-11-pc-upgrades.jpg" width="100%"> | <img src="docs/images/v0.9/land915-12-pc-rival.jpg" width="100%"> |
+
+**v0.8** 手机适配（[全部](docs/images/v0.8/)）
+
+| 横屏 HUD | 收银 | 竖屏提示 |
+|:---:|:---:|:---:|
+| <img src="docs/images/v0.8/land915-03-hud.jpg" width="100%"> | <img src="docs/images/v0.8/land915-07-cash.jpg" width="100%"> | <img src="docs/images/v0.8/port412-02-rotate.jpg" width="100%"> |
 
 ## 玩法亮点
 
@@ -52,14 +66,35 @@
 - 门口的可乐金字塔堆满加客流，被撞到就多米诺式倒塌
 - 把小偷扔出店门有奖励；把普通顾客扔出去……口碑会掉，大妈会报警
 
+### 🏪 店铺升级（v0.9）
+- **店铺等级 Lv1–5**：在后屋电脑「升级」页买「换新门头 → 打通隔壁扩建 → 二楼仓库+灯箱 → 街角旗舰店」，要钱也要口碑（¥400/口碑3.2 → ¥800/3.5 → ¥1300/3.8 → ¥2000/4.1）
+- 每升一级解锁新的升级卡和商品线：Lv2 鸡蛋、Lv3 第三排货架 + 冰淇淋（要装冷冻柜）、Lv4 西瓜、Lv5 进口饼干；没到等级的卡片显示「Lv3 解锁」
+- **设施**：加长传送带、门口海报、防盗门、冷冻柜、自助收银机、第二收银台、监控（人在街上也能看店里画面，小偷一伸手就报警）
+- **员工**：理货员自动把箱子搬上货架，收银员会叫走排在后面的人；都有日薪，偶尔偷懒，走过去「拍拍他」
+- **老板能力**：跑鞋、快手扫码（一下扫两件）、大嗓门（站住喊得更远，还能吼住追你的大妈）、大力（扔得更远）、会员卡、砍价话术、霓虹招牌
+- 房租跟着等级和周数一起涨：Lv1 ¥80/天 … Lv5 ¥260/天，每过一周再 +¥10
+
+### 🥊 对面 7-Twelve 是真对手（v0.9）
+- 对面和你同样规模、同样商品：有自己的库存、价格、现金、口碑、等级和升级，而且**开局比你强**（¥2200 现金、口碑 3.8、货架满、有店员、价格便宜一点）
+- 街上每个路人都会挑店：比口碑、价格、有没有他要的货、排队长短、招揽（海报/人偶/传单/假打折牌）、离哪边近。你家缺货或太贵，客人会走去对面；对面缺货，客人也会过马路来你家
+- 对面每天自己补货、跟你打价格战（但不能长期亏本卖）、攒钱买升级、发传单、立假打折牌，老板还会过来捣乱
+- 你的捣乱打在他的真实数据上：把他的货架弄乱、顺走他的货、把他老板扔过马路、门口丢香蕉皮、立假打折牌——他会少卖、掉口碑、少客流
+- 右上角小条是今天的客流份额；打烊结算对比两家营业额 / 客流 / 口碑 / 市场份额；电脑「对手」页有近 7 天走势、价格对比和「街坊怎么选店」
+- **每 7 天对决**：一周营业额高的一方拿 ¥300 奖金，输的一方口碑 -0.3
+- **结局**：对面连续两天资不抵债就倒闭（街霸结局，可以继续经营）；你连续两天打烊时现金为负就破产（可以重来或读档）
+
+### 💾 自动存档（v0.9）
+- 每天打烊结算、暂停、切到后台时自动存到浏览器（`localStorage`）；开始界面出现「继续营业（第 N 天 · ¥xxx）」和「新开一家」（会先确认）
+- 读档从存档那天的早上开始；浏览器不让存（比如无痕模式）时会提示，游戏照玩
+
 ### 🏙️ 推开门就是主街
 - 公交站、斑马线、来往的汽车（只会把东西卡通式弹开）、公园、鸽子、小狗
-- **对面 7-Twelve**：对手老板会过来推倒你的堆头、在你窗上贴差评；你也能去他店里把货架弄乱，或者直接把他扔到马路对面。每天打烊比营业额，赢了 +¥50
+- **对面 7-Twelve**：对手老板会过来推倒你的堆头、在你窗上贴差评；你也能去他店里把货架弄乱，或者直接把他扔到马路对面。每天打烊比营业额，赢了 +¥50（详见上面的「真对手」）
 - **恶搞道具**（在电脑里买）：香蕉皮、传单、扩音喇叭（“全场半价！”其实没有）、水枪、充气人偶、假打折牌
 - 坐进购物车，`W` 冲、`Shift` 加速，一路撞飞路锥
 - 踢一脚消防栓，把路人喷上天
 - **大妈通缉**：在街上越乱来，通缉星越高，越多大妈追着你骂；躲回店里就能消停
-- 你离开收银台时店里照样在营业——右下角的监控画面会告诉你队排得有多长
+- 你离开收银台时店里照样在营业——右下角的小窗告诉你队排得有多长（装了监控才有画面）
 
 ## 操作
 
@@ -94,7 +129,9 @@
 
 ## 运行
 
-不需要安装、不需要构建，就一个 `index.html`：
+不需要安装、不需要构建，纯静态文件（原生 ES Modules），直接扔到 GitHub Pages 就能玩。
+
+但**必须通过 http(s) 打开**，不能双击 `index.html` 用 `file://` 打开——浏览器不允许 `file://` 页面加载 ES 模块，会白屏。本地随便起一个静态服务器即可：
 
 ```bash
 git clone https://github.com/QiGai77/corner-mart.git
@@ -102,6 +139,8 @@ cd corner-mart
 python3 -m http.server 8000
 # 打开 http://localhost:8000
 ```
+
+（`npx serve`、VS Code Live Server 之类也行。）Three.js r159 通过 `index.html` 里的 importmap 从 unpkg CDN 加载，所以第一次打开需要联网。
 
 或者直接访问 **[qigai77.github.io/corner-mart](https://qigai77.github.io/corner-mart/)**。
 
@@ -111,15 +150,47 @@ python3 -m http.server 8000
 - **自写轻量物理**：重力、反弹、碰撞、旋转，顾客被抓起时切换成翻滚刚体
 - **程序化音效与背景音乐**：Web Audio 实时合成，没有音频文件
 - **画中画监控**：`setScissor` 在同一个 canvas 上渲染第二个相机
+- **原生 ES Modules + importmap**：没有打包器，每个系统一个文件，`main.js` 按固定顺序初始化
 - UI 全部是 HTML/CSS，取材于店里的实物：收银机 LED、热敏小票、吊牌价签、钱箱、Win95 风格的进货软件
 
 ## 文件
 
 ```
-index.html        整个游戏（HTML + CSS + JS）
-fp_checkout.png   开始界面背景 / 概念图
-DESIGN.md         玩法设计文档
-*.png             概念图与界面设计稿
+index.html            页面结构（只有 HTML，样式和脚本都在外面）
+css/
+  base.css            配色、字体、通用动画
+  hud.css             游戏内 HUD：收银机、时钟、目标小票、提示、吐司、混乱值、监控小窗
+  panels.css          各种近景界面：开始界面、CRT 电脑、钱箱、刷卡机、标价枪、结算单
+  touch.css           手机 / 小屏布局、触屏按钮、暂停菜单、横屏提示
+  progress.css        v0.9：份额小条、升级树、对手页、结算对比、存档 / 破产 / 结局弹窗
+js/
+  main.js             入口：按原来的启动顺序调用各模块的 init()，然后显示开始界面
+  state.js            G（全局游戏状态）、S（今日统计）、每日目标
+  util.js  copy.js    小工具；桌面 / 触屏两套文案 TT() 和按键名
+  products.js         商品目录、按等级开放的商品线、商品模型
+  goods.js            保质期、半价贴、点名要货、垃圾桶、可乐堆头、冰淇淋融化
+  customers.js        顾客类型、模型、AI、排队、结账流程
+  physics.js          轻量物理：抓取、投掷、碰撞、顾客布娃娃、混乱值
+  interact.js         准星瞄准、提示文字、左键 / E 的各种动作
+  checkout.js         钱箱找零、刷卡机
+  player.js input.js  移动；键盘鼠标输入
+  controls.js         鼠标视角、陀螺仪、视角设置
+  touch.js            触屏摇杆和按钮、暂停、全屏
+  audio.js  fx.js     程序化音效与音乐；补间动画和粒子
+  viewmodel.js        第一人称手部（扫码枪、抱着的箱子、激光）
+  day.js  loop.js     一天的流程（客流、打烊结算、光照）；每帧主循环
+  rival.js            v0.9：对面 7-Twelve 的经营模拟、路人选店、对手 AI
+  staff.js            v0.9：理货员、收银员
+  save.js             v0.9：存档 / 读档（localStorage `cm_save_v1`）
+  shop/upgrades.js    v0.9：店铺等级、升级树、房租、门头外观
+  world/scene.js      渲染器、场景、相机、材质与建模小工具、碰撞体、灯光
+  world/store.js      店面、货架和货位、冷柜、收银台、储藏室、纸箱、开业库存
+  world/street.js     主街：建筑、汽车、鸽子、小狗、路人、恶搞道具、购物车、对面老板
+  ui/                 hud.js icons.js overlay.js pc.js price.js tutorial.js start.js wiring.js
+docs/DESIGN.md        玩法设计文档
+docs/images/v0.6/     概念图、界面设计稿（也用作开始界面背景）
+docs/images/v0.8/     v0.8 手机适配实机截图
+docs/images/v0.9/     v0.9 实机截图
 ```
 
 ## 路线图
@@ -128,7 +199,10 @@ DESIGN.md         玩法设计文档
 - [ ] 称重散装水果、关东煮 / 烤肠机、啤酒查身份证
 - [ ] 批发行情与节日商品
 - [ ] 怪任务、成就贴纸墙、沙盒模式
-- [ ] 存档
+- [x] 存档（v0.9）
+- [x] 店铺等级与升级树、员工（v0.9）
+- [x] 对面 7-Twelve 真竞争、周对决、倒闭 / 破产结局（v0.9）
+- [x] 拆成多文件 ES Modules，零构建（v0.9）
 
 ---
 

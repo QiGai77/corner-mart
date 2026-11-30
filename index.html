@@ -178,7 +178,7 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .card button{grid-column:span 2;margin-top:8px;border-radius:0;border:2px solid #000;box-shadow:inset 2px 2px 0 #8FE3A6;background:#3E9E5A;color:#fff;font-size:17px;padding:6px}
 .card button:active{box-shadow:inset -2px -2px 0 #8FE3A6;transform:none}
 .card .low{position:absolute;right:-6px;top:-6px;background:var(--tom);color:#fff;font-size:13px;padding:1px 8px;transform:rotate(10deg);animation:blink 1s infinite}
-.card.up{grid-template-columns:1fr;padding:0}
+.card.up{grid-template-columns:1fr;padding:0}.card.up>*{grid-column:1/-1}
 .card.up .hd{padding:10px 14px;font-size:21px;border-bottom:2px solid #000}
 .card.up .sm{padding:10px 14px 0;min-height:44px}
 .card.up button{margin:10px 14px 14px}
@@ -298,33 +298,298 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 #cctv .rec{position:absolute;right:10px;top:10px;width:12px;height:12px;border-radius:50%;background:#E5533D;animation:blink 1s steps(1) infinite}
 #keys{bottom:22px}
 #charge{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:none;background:conic-gradient(#E5533D var(--p),rgba(255,255,255,.35) 0);-webkit-mask:radial-gradient(circle,transparent 22px,#000 23px);mask:radial-gradient(circle,transparent 22px,#000 23px);filter:drop-shadow(0 0 2px #3B2A20)}
+/* ===== v0.8 mobile / small-screen layer ===== */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--vh:100dvh}
+html,body{height:100%;height:100dvh;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;touch-action:manipulation}
+body.touch{position:fixed;inset:0}
+#game{touch-action:none}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+input[type=range]{touch-action:pan-x}
+@media (hover:none){button:hover,.bill:hover{filter:none;transform:none}}
+.ovl .x{z-index:3}
+.cashX{position:absolute;left:-14px;right:auto;top:-16px;z-index:3}
+.drawerWrap,.regTop,.term{position:relative}
+.term .x{right:14px;top:auto;bottom:-26px;border-radius:12px}
+/* touch controls */
 #touchUI{display:none;position:fixed;inset:0;z-index:3;touch-action:none}
-body.touch #touchUI{display:block}
-body.touch #keys,body.touch #lockHint{display:none!important}
+body.touch.playing #touchUI{display:block}
+body.touch #keys,body.touch #lockHint,body.touch #mute,body.touch #setBtn{display:none!important}
 #tLook{position:absolute;inset:0}
-#tStick{position:absolute;left:calc(26px + env(safe-area-inset-left));bottom:28px;width:150px;height:150px;border-radius:50%;background:rgba(255,246,230,.28);border:4px solid rgba(59,42,32,.55)}
-#tKnob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgba(255,246,230,.9);border:4px solid var(--ink);box-shadow:0 4px 0 rgba(59,42,32,.4)}
-.tb{position:absolute;border-radius:50%;width:74px;height:74px;padding:0;font:900 17px var(--fb);background:rgba(255,246,230,.92);touch-action:none;-webkit-user-select:none;user-select:none}
-.tb.big{width:104px;height:104px;font-size:22px;background:rgba(229,83,61,.92);color:#FFF6E6;right:calc(30px + env(safe-area-inset-right));bottom:40px}
-.tb.big small{display:block;font-size:12px}
+#tStick{position:absolute;left:calc(24px + var(--sl));bottom:calc(22px + var(--sb));width:132px;height:132px;border-radius:50%;background:rgba(255,246,230,.22);border:3px solid rgba(59,42,32,.45);transition:opacity .2s;opacity:.75;pointer-events:none}
+#tStick.on{opacity:1;transition:none;background:rgba(255,246,230,.32)}
+#tStick::after{content:"按住拖动走路";position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);white-space:nowrap;font:900 11px var(--fb);color:#fff;text-shadow:0 1px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink);opacity:.9}
+#tStick.used::after{display:none}
+#tKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,246,230,.92);border:3.5px solid var(--ink);box-shadow:0 4px 0 rgba(59,42,32,.4)}
+#tStick.run #tKnob{background:#F2C14E}
+.tb{position:absolute;border-radius:50%;width:70px;height:70px;padding:0;font:900 16px/1.1 var(--fb);background:rgba(255,246,230,.92);box-shadow:0 5px 0 var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;transition:transform .06s,box-shadow .06s,opacity .15s,filter .1s}
+.tb small{display:block;font-size:10px;font-weight:900;margin-top:2px;opacity:.85}
+.tb.down{transform:translateY(4px) scale(.94);box-shadow:0 1px 0 var(--ink);filter:brightness(.88)}
+.tb.dim{opacity:.45}
+.tb.hide{opacity:0;pointer-events:none;transform:scale(.6)}
+.tb.big{width:94px;height:94px;font-size:21px;background:rgba(229,83,61,.95);color:#FFF6E6;right:calc(18px + var(--sr));bottom:calc(18px + var(--sb))}
 .tb.big.on{background:#F2C14E;color:var(--ink)}
-#tGrab{right:calc(150px + env(safe-area-inset-right));bottom:30px;background:rgba(143,211,182,.95)}
-.tb.sm{width:56px;height:56px;font-size:14px}
-#tDrop{right:calc(150px + env(safe-area-inset-right));bottom:118px}
-#tR{right:calc(30px + env(safe-area-inset-right));bottom:160px}
-#tQ{right:calc(92px + env(safe-area-inset-right));bottom:196px}
-#tF{right:calc(208px + env(safe-area-inset-right));bottom:150px}
-#rotateHint{display:none;position:fixed;inset:0;z-index:30;background:rgba(59,42,32,.92);color:#FFF6E6;align-items:center;justify-content:center;text-align:center;font:400 34px var(--fh)}
-#rotateHint small{font:900 16px var(--fb)}
-@media (orientation:portrait) and (max-width:820px){body.touch #rotateHint{display:flex}}
+#tGrab{right:calc(122px + var(--sr));bottom:calc(14px + var(--sb));background:rgba(143,211,182,.97)}
+.tb.sm{width:52px;height:52px;font-size:13px}
+#tR{right:calc(20px + var(--sr));bottom:calc(124px + var(--sb))}
+#tQ{right:calc(80px + var(--sr));bottom:calc(150px + var(--sb));background:rgba(255,226,122,.95)}
+#tF{right:calc(134px + var(--sr));bottom:calc(96px + var(--sb));background:rgba(255,179,161,.95)}
+#tMenu{position:absolute;left:auto;right:calc(206px + var(--sr));top:calc(8px + var(--st));width:46px;height:46px;border-radius:12px;font:900 13px var(--fb);background:rgba(255,246,230,.95);box-shadow:0 4px 0 var(--ink);padding:0}
+#tMenu b{display:block;font-size:15px;letter-spacing:-2px;line-height:1}
+/* prompt key chips for touch */
+#prompt kbd.kAct{background:#E5533D;color:#FFF6E6}
+#prompt kbd.kGrab{background:#8FD3B6}
+#prompt kbd.kSm{background:var(--cream)}
+/* pause menu */
+#pause .pbox{position:relative;background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:18px 18px 16px;width:min(380px,100%);text-align:center;box-shadow:0 8px 0 rgba(59,42,32,.35)}
+#pause h3{font:400 34px var(--fh);margin-bottom:10px}
+#pause .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pause .pgrid button{min-height:48px;font-size:16px;padding:6px 10px}
+#pause .pgrid .wide{grid-column:span 2;background:var(--mint);font:400 26px var(--fh);min-height:56px}
+#pause p{font-size:12px;color:#7a6a58;margin-top:12px;line-height:1.5}
+.helpClose{display:none}
+#pause .phelp{display:none;text-align:left;max-height:46dvh;overflow:auto;overscroll-behavior:contain;font-size:13px;line-height:1.75;margin-top:12px;border-top:2px dashed var(--ink);padding-top:8px;touch-action:pan-y}
+#pause .phelp.show{display:block}
+/* rotate hint */
+#rotateHint{display:none;position:fixed;inset:0;z-index:30;background:rgba(59,42,32,.94);color:#FFF6E6;align-items:center;justify-content:center;text-align:center;font:400 30px var(--fh);padding:24px calc(24px + var(--sr)) calc(24px + var(--sb)) calc(24px + var(--sl));flex-direction:column;gap:14px}
+#rotateHint .ph{width:62px;height:104px;border:5px solid #FFF6E6;border-radius:14px;position:relative;animation:rot 2.4s ease-in-out infinite;margin-bottom:10px}
+#rotateHint .ph::after{content:"";position:absolute;left:50%;bottom:6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#FFF6E6}
+@keyframes rot{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+#rotateHint small{display:block;font:900 15px/1.6 var(--fb);opacity:.85;margin-top:6px}
+#rotateHint button{font:900 17px var(--fb);background:var(--cream);margin-top:8px;min-height:48px;padding:8px 22px}
+@media (orientation:portrait){body.touch:not(.portraitOK) #rotateHint{display:flex}}
+#fsBtn{background:var(--cream)}
+/* ---------- compact HUD: phones & small windows (replaces old zoom hacks) ---------- */
 @media (max-width:1000px),(max-height:600px){
-  #reg,#combo,#chaos,#wanted,#mute,#setBtn,#clockBox,#status,#goalsBox,#tut,#toasts,#prompt,#hold{zoom:.58}
-  #cctv{zoom:.55} .ovl>*{zoom:.6} #setPanel{zoom:.8}
-  .float{font-size:30px} #banner div{font-size:40px}
-  body.touch #prompt{bottom:190px}
-  body.touch #hold{left:auto;right:300px;bottom:30px}
+  #reg{left:calc(10px + var(--sl));top:calc(8px + var(--st));width:176px;border-width:3px;border-radius:14px;padding:6px 8px}
+  #regLcd{height:38px;padding:0 8px;border-width:2px}
+  #regLcd small{font-size:8px;left:7px;top:2px;letter-spacing:1px}
+  #regLcd .yen{font-size:22px;margin-top:6px}
+  #money{font-size:30px;margin-top:6px}
+  #repBar{margin-top:5px;height:22px;border-width:2px;border-radius:6px;padding:0 6px}
+  #rep svg{width:14px;height:14px;margin-right:0}
+  #repN{font-size:11px}
+  #chaos{left:calc(10px + var(--sl));top:calc(98px + var(--st));width:176px;padding:2px 8px;font-size:11px;border-width:2.5px;gap:6px}
+  #chaos i{height:10px;border-width:2px}
+  #wanted{left:calc(10px + var(--sl));top:calc(128px + var(--st));font-size:12px;padding:2px 8px;border-width:2.5px;gap:4px}
+  #wanted svg{width:14px;height:14px}
+  #combo{left:calc(10px + var(--sl));top:calc(158px + var(--st));font-size:16px;padding:2px 10px 4px;border-width:3px;border-radius:10px}
+  #combo b{font-size:22px}
+  #combo .heat{height:5px;margin-top:2px}
+  #mute,#setBtn{top:calc(204px + var(--st));left:calc(10px + var(--sl));font-size:12px;padding:4px 10px;min-height:36px}
+  #setBtn{left:calc(96px + var(--sl))}
+  #clockBox{top:calc(8px + var(--st))}
+  #dial{width:46px;height:46px}
+  #clockTab{margin-left:-14px;height:30px;gap:8px;padding:0 10px 0 20px;border-width:2.5px;border-radius:9px}
+  #day{font-size:15px}
+  #clock{font-size:19px}
+  #status{top:calc(52px + var(--st));font-size:11px;padding:1px 8px;border-width:2px;border-radius:6px}
+  #goalsBox{right:calc(10px + var(--sr));top:calc(6px + var(--st));width:184px;transform:rotate(1deg)}
+  #goalsBox .receipt{padding:12px 10px 14px}
+  #goalsBox .tape{width:56px;height:14px;margin-left:-28px;top:-6px}
+  #goalsBox .rh{font-size:13px}
+  #goalsBox .rs{font-size:9px}
+  #goalsBox .dash{margin:5px 0;border-top-width:1.5px}
+  #goals li{font-size:11.5px;margin:5px 0;gap:6px;line-height:1.25}
+  #goals .bx{width:14px;height:14px;border-width:2px;border-radius:3px}
+  #goals .bx svg{left:-2px;top:-7px;width:20px;height:20px}
+  #goalsBox .gfoot,#goalsBox .bar{display:none!important}
+  #tut{top:calc(80px + var(--st));width:min(360px,calc(100vw - 420px));min-width:240px;left:50%;margin-left:0;translate:-50% 0;font-size:15px;padding:8px 14px 10px;box-shadow:0 5px 0 rgba(59,42,32,.18)}
+  #tut::before{width:12px;height:12px;top:-6px;margin-left:-6px;border-width:2px}
+  #toasts{top:calc(138px + var(--st));gap:4px}
+  .toast{border-width:2.5px;border-radius:8px;box-shadow:0 3px 0 rgba(59,42,32,.3)}
+  .toast i{font-size:11px;padding:4px 7px}
+  .toast span{font-size:13px;padding:4px 10px;max-width:min(420px,calc(100vw - 120px))}
+  #prompt{bottom:calc(16px + var(--sb));margin-left:0;translate:-50% 0;max-width:min(480px,calc(100vw - 420px));min-width:0}
+  #prompt .tag{min-width:0;padding:6px 12px 6px 30px;border-width:3px;clip-path:polygon(18px 0,100% 0,100% 100%,18px 100%,0 50%);overflow:hidden;text-overflow:ellipsis}
+  #prompt .hole{left:12px;width:10px;height:10px;margin-top:-5px;border-width:2px}
+  #prompt kbd{font-size:12px;padding:0 6px;margin-right:6px;border-width:2px;border-radius:6px;box-shadow:0 2px 0 var(--ink)}
+  #prompt span{font-size:14px}
+  #hold{left:50%;bottom:calc(58px + var(--sb));translate:-50% 0}
+  #hold .kt{padding:4px 12px 4px 24px;gap:8px;border-width:3px;clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%)}
+  #hold .kt svg{width:26px;height:26px}
+  #hold small{font-size:10px}
+  #hold b{font-size:16px}
+  #hold .pips{grid-template-columns:repeat(6,6px);gap:2px;margin-left:4px}
+  #hold .pips i{width:6px;height:6px;border-width:1px}
+  #cross{width:18px;height:18px;margin:-9px 0 0 -9px;border-width:2.5px}
+  #cross.hot{width:28px;height:28px;margin:-14px 0 0 -14px}
+  #charge{width:52px;height:52px;margin:-26px 0 0 -26px;-webkit-mask:radial-gradient(circle,transparent 18px,#000 19px);mask:radial-gradient(circle,transparent 18px,#000 19px)}
+  #cctv{right:calc(24px + var(--sr));bottom:calc(70px + var(--sb));width:208px;height:117px;border-width:3px}
+  body.touch #cctv{top:calc(8px + var(--st));bottom:auto;right:calc(10px + var(--sr));width:184px;height:104px}
+  body.touch.out #goalsBox{display:none}
+  #cctv b{font-size:11px;padding:0 5px;left:4px;top:3px}
+  #cctv span{font-size:11px;padding:1px 6px;left:4px;bottom:3px}
+  #cctv .rec{width:8px;height:8px;right:6px;top:6px}
+  .float{font-size:30px}.float small{font-size:15px}
+  #banner{top:30%}
+  #banner div{font-size:34px;padding:6px 22px 8px;border-width:4px;border-radius:14px}
+  #banner small{font-size:13px}
+  #keys{right:10px;left:10px;bottom:10px;flex-wrap:wrap;justify-content:flex-end;gap:4px 10px;font-size:12px}
+  #keys kbd{font-size:11px;padding:0 5px;min-width:24px;box-shadow:0 2px 0 var(--ink)}
+  #lockHint{font-size:13px}
+  body:not(.touch) #prompt{bottom:46px}
+  body:not(.touch) #hold{bottom:92px}
+  /* settings becomes a centred, scrollable sheet */
+  #setPanel{left:0;right:0;top:0;bottom:0;margin:auto;height:fit-content;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:14px 16px 10px;touch-action:pan-y}
+  #setPanel h4{font-size:22px;margin-bottom:2px}
+  #setPanel label{min-height:40px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:4px 0}
+  #setPanel label b{margin-left:4px}
+  #setPanel input[type=range]{height:30px;flex-basis:100%}
+  #setPanel input[type=checkbox]{width:22px;height:22px}
+  .x{min-width:44px;min-height:40px;font-size:20px;padding:0 10px}
+  /* overlays: scroll instead of zoom */
+  .ovl{overflow:auto;overscroll-behavior:contain;padding:calc(8px + var(--st)) calc(8px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl));touch-action:pan-x pan-y}
+  #pc>.crt,#cash>.drawerWrap,#card>.term,#price>.gun,#end>.soft,#pause>.pbox{margin:auto}
+  /* start */
+  #awn{height:46px}
+  #awn i{height:40px;border-width:3px;border-radius:0 0 50% 50%/0 0 18px 18px}
+  #sign{margin-top:24px;padding:8px 26px 10px;border-width:5px;border-radius:18px}
+  #sign::before,#sign::after{top:-34px;height:30px;width:4px}
+  #sign::before{left:50px}#sign::after{right:50px}
+  #sign .dots{inset:6px;border-width:2px;border-radius:12px}
+  #sign h1{font-size:56px;-webkit-text-stroke:6px var(--ink);letter-spacing:3px}
+  #sign p{font-size:11px;letter-spacing:2px}
+  #hang{margin-top:26px;transform-origin:50% -22px}
+  #hang::before{top:-24px;height:24px;width:70px;margin-left:-35px;border-width:3px}
+  #startBtn{font-size:30px;padding:6px 30px 8px;border-width:4px;border-radius:14px;letter-spacing:4px;box-shadow:0 6px 0 var(--ink)}
+  #startBtn small{font-size:12px}
+  #start .btns{margin-top:18px;gap:10px}
+  #start .btns button{font-size:15px;padding:8px 16px;min-width:118px;min-height:44px}
+  #helpBox{position:fixed;inset:0;margin:auto;z-index:6;width:min(660px,calc(100vw - 24px - var(--sl) - var(--sr)));height:fit-content;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;font-size:14px;line-height:1.85;padding:14px 18px 16px;touch-action:pan-y;border-radius:12px}
+  #helpBox .helpClose{display:block;position:sticky;top:0;float:right;margin:-4px -8px 4px 8px}
+  #helpBox kbd{font-size:12px;padding:0 5px;min-width:24px}
+  #note{width:132px;font-size:14px;padding:8px 10px;right:calc(18px + var(--sr));bottom:calc(16px + var(--sb))}
+  #ver{left:calc(14px + var(--sl));bottom:calc(10px + var(--sb));font-size:12px}
+  /* PC */
+  .crt{padding:8px 10px 22px;border-width:4px;border-radius:22px}
+  .crt .glass{padding:5px;border-width:3px;border-radius:14px}
+  .crt .desk{padding:5px;border-radius:10px}
+  .crt .brand{left:22px;bottom:2px;font-size:13px}
+  .crt .led{right:22px;bottom:5px;width:10px;height:10px;border-width:2px}
+  .crt .sticky{display:none}
+  .win{width:min(980px,calc(100vw - 80px - var(--sl) - var(--sr)));height:min(560px,calc(100dvh - 96px - var(--st) - var(--sb)))}
+  .title{font-size:14px;padding:2px 2px 2px 8px}
+  .title button{min-width:54px;min-height:40px;font-size:16px;padding:0 8px;line-height:1}
+  .tabs{padding:5px 5px 0;gap:3px}
+  .tabs button{font-size:14px;padding:6px 14px;min-height:42px}
+  .tabs button.on{padding:8px 12px}
+  #pcMoney{font-size:19px;padding:0 4px 4px}
+  #pcBody{margin:0 5px 5px;padding:8px;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px}
+  .card{grid-template-columns:42px 1fr;padding:6px 8px;gap:0 8px}
+  .card .ic{width:42px;height:42px}
+  .card b{font-size:15px}.card .sm{font-size:11px}.card .pr{font-size:16px}
+  .card button{font-size:14px;min-height:44px;margin-top:6px;padding:4px}
+  .card .low{font-size:11px;right:-4px;top:-4px}
+  .card.up .hd{font-size:15px;padding:6px 10px}
+  .card.up .sm{padding:6px 10px 0;min-height:0;font-size:12px}
+  .card.up button{margin:8px 10px 10px}
+  .own{font-size:15px;margin:8px 10px 10px;border-width:3px}
+  .orders{font-size:13px;padding:6px 8px;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .truck{width:46px;height:22px}
+  .prog{height:16px;min-width:80px}
+  /* cash drawer */
+  .drawerWrap{width:min(760px,100%)}
+  .regTop{padding:8px;gap:8px;border-width:4px;border-radius:16px}
+  .regTop .lcd{padding:4px 0}
+  .regTop .lcd div{padding:2px 10px;border-right-width:2px}
+  .regTop .lcd small{font-size:11px}
+  .regTop .lcd b{font-size:28px}
+  #cGiven{font-size:20px!important}
+  .side2{gap:6px}
+  .side2 button,#cFake,#cUndo{font-size:13px;padding:4px 10px;min-height:40px}
+  #cOk{font-size:26px;padding:4px 16px;border-radius:12px}
+  #cTray{margin:8px 0 0;min-height:52px;padding:5px 8px;gap:5px;border-width:3px;border-radius:12px;box-shadow:inset 0 0 0 4px #5E666C}
+  #cTray .hint{font-size:13px;padding-left:6px}
+  .tray{font-size:18px;padding:2px 9px;border-width:2px;border-left-width:7px}
+  .tray.b1,.tray.b0_5{width:38px;height:38px;font-size:17px;border-left-width:2px}
+  #denoms{margin-top:8px;padding:8px;gap:8px;border-width:4px;border-radius:14px}
+  #denoms .bill{height:58px;font-size:26px}
+  #denoms .coin{height:52px;font-size:19px!important;padding:0;white-space:nowrap}
+  #denoms .coinRow{padding:5px;gap:22px;border-width:2px}
+  .bill::before{inset:4px;border-width:2px}
+  .bill::after{width:30px;height:30px;margin:-15px}
+  /* card terminal */
+  .term{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;width:min(640px,100%);padding:14px 16px 16px;border-width:4px;border-radius:24px;align-items:start}
+  .term::before{display:none}
+  .term .tt{grid-column:1;font-size:15px;margin-bottom:8px}
+  .term .tt i{width:12px;height:12px;border-width:2px}
+  .term .lcd{grid-column:1;padding:8px 12px;margin-bottom:0}
+  .term .lcd .r{font-size:13px}.term .lcd .r b{font-size:22px}
+  #kDisp{font-size:48px}
+  #keypad{grid-column:2;grid-row:1/span 3;gap:7px}
+  #keypad button{font-size:26px;min-height:46px;padding:0;border-radius:10px}
+  #keypad button[data-k="⌫"]{font-size:15px}
+  #keypad .ok{font-size:20px}
+  .cardPic{display:none}
+  .term .x{grid-column:1;position:static;margin-top:12px;justify-self:start}
+  /* price gun */
+  .gun{width:min(740px,100%);display:flex;gap:12px;align-items:flex-start}
+  .gunBody{flex:1;padding:14px 14px 14px;border-width:4px;border-radius:30px 30px 22px 22px}
+  .gunGrip{display:none}
+  .gun .lcd{height:auto;grid-template-columns:52px 1fr auto;gap:10px;padding:8px 14px}
+  .gun .lcd svg{width:50px;height:50px}
+  #prE{font-size:20px}#prE small{font-size:11px}
+  #prV{font-size:54px}
+  .pRow{margin-top:10px;gap:8px}
+  .pRow button{width:64px;min-height:56px;font-size:36px;border-radius:14px}
+  #prInfo{font-size:12px;padding:6px 8px;border-width:3px;gap:2px 6px}
+  #prInfo b{font-size:16px}
+  #prInfo .pf{font-size:13px;padding-top:3px}
+  #prInfo .pf b{font-size:22px}
+  .gunBody .x{right:10px;top:-14px}
+  .meter{position:relative;right:auto;top:auto;width:190px;flex:none;padding:12px 12px 10px;font-size:12px;line-height:1.6;border-width:3px}
+  .meter h4{font-size:18px}
+  .meter .seg{margin:6px 0 2px}
+  .meter .seg i{border-width:2px;font-size:12px}
+  /* end of day */
+  #end .receipt{width:min(420px,calc(100vw - 32px));max-height:none;padding:24px 18px 26px}
+  #end .rh{font-size:30px}
+  .rows{font-size:14px;gap:3px 14px}
+  .rows b{font-size:18px}
+  .rows .big{font-size:18px}.rows b.big{font-size:26px}
+  .gl li{font-size:13px;margin:5px 0;gap:8px}
+  .gl b{font-size:16px}
+  #stamp{width:92px;height:92px;font-size:24px;border-width:5px;right:calc(5% + var(--sr));top:22%;pointer-events:none}
+  #stamp small{font-size:11px}
+  #nextDay{font-size:24px;padding:8px 22px;right:calc(16px + var(--sr));bottom:calc(16px + var(--sb));border-width:4px;box-shadow:0 6px 0 var(--ink)}
 }
-@media (max-height:420px){.ovl>*{zoom:.5} #goalsBox{zoom:.45}}
+/* portrait phones (when the player chose to keep portrait) */
+@media (max-width:600px){
+  #goalsBox{width:min(184px,calc(100vw - 210px))}
+  #clockBox{left:auto;right:calc(10px + var(--sr));transform:none;top:calc(150px + var(--st))}
+  #status{left:auto;right:calc(10px + var(--sr));transform:rotate(-3deg);top:calc(194px + var(--st))}
+  #tMenu{right:auto;left:calc(10px + var(--sl));top:calc(204px + var(--st))}
+  #tut{top:calc(240px + var(--st));width:calc(100vw - 40px);min-width:0}
+  #toasts{top:calc(300px + var(--st))}
+  .toast span{max-width:calc(100vw - 90px)}
+  #prompt{bottom:calc(206px + var(--sb));max-width:calc(100vw - 24px)}
+  #hold{bottom:calc(252px + var(--sb))}
+  #cctv{top:calc(8px + var(--st))}
+  .term{grid-template-columns:1fr;width:min(380px,100%)}
+  .regTop{flex-wrap:wrap}
+  .regTop .lcd{flex-basis:100%}
+  .regTop .side2{flex-direction:row;flex:1}
+  .regTop .side2 button{flex:1}
+  #cOk{flex:1}
+  #keypad{grid-column:1;grid-row:auto;margin-top:12px}
+  .gun{flex-direction:column;align-items:stretch}
+  .meter{width:auto}
+  #sign h1{font-size:50px}
+  #start .btns{flex-wrap:wrap;justify-content:center}
+  #note{display:none}
+  #stamp{width:70px;height:70px;font-size:18px;top:calc(10px + var(--st));right:calc(10px + var(--sr))}
+  .grid{grid-template-columns:1fr}
+  .win{width:calc(100vw - 60px)}
+}
+/* very short landscape (e.g. 360-390px tall) */
+@media (max-height:400px){
+  #goals li{margin:3px 0}
+  #tStick{width:120px;height:120px}
+  #denoms .bill{height:50px}
+  #denoms .coin{height:46px}
+  #keypad button{min-height:44px}
+}
 </style>
 
 </head>
@@ -347,8 +612,8 @@ body.touch #keys,body.touch #lockHint{display:none!important}
   <div id="status">准备中</div>
   <div id="goalsBox" class="soft"><div class="tape"></div><div class="receipt">
     <div class="rh">街角超市 · 今日目标</div><div class="rs" id="goalsSub">DAY 01</div><div class="dash"></div>
-    <ul id="goals"></ul><div class="dash"></div>
-    <div style="display:flex;justify-content:space-between;font-size:16px"><span>每项奖励</span><span style="font:18px var(--fm)">¥60.00</span></div>
+    <ul id="goals"></ul><div class="dash gfoot"></div>
+    <div class="gfoot" style="display:flex;justify-content:space-between;font-size:16px"><span>每项奖励</span><span style="font:18px var(--fm)">¥60.00</span></div>
     <div class="bar" id="barcode"></div></div></div>
   <div id="tut"></div>
   <div id="toasts"></div>
@@ -361,38 +626,38 @@ body.touch #keys,body.touch #lockHint{display:none!important}
 <div id="touchUI">
   <div id="tLook"></div>
   <div id="tStick"><div id="tKnob"></div></div>
-  <button class="tb big" id="tAct">扫码<small>按住扔</small></button>
-  <button class="tb" id="tGrab">抓/用</button>
-  <button class="tb sm" id="tDrop">放下</button>
-  <button class="tb sm" id="tR">调价</button>
-  <button class="tb sm" id="tQ">半价</button>
-  <button class="tb sm" id="tF">站住</button>
+  <button class="tb big dim" id="tAct">扫码</button>
+  <button class="tb dim" id="tGrab">抓/用</button>
+  <button class="tb sm hide" id="tR">调价</button>
+  <button class="tb sm hide" id="tQ">半价</button>
+  <button class="tb sm dim" id="tF">站住</button>
+  <button class="tb" id="tMenu" aria-label="暂停"><b>❚❚</b>暂停</button>
 </div>
-<div id="rotateHint"><div>把手机横过来玩<br><small>横屏视野更大</small></div></div>
+<div id="rotateHint"><div class="ph"></div><div>把手机横过来玩<small>横屏视野更大，按钮也不挡画面<br>转过来这个提示会自动消失</small></div><button id="rotateGo">继续竖屏玩</button></div>
 <div id="lockHint">点一下画面锁定鼠标，转视角更稳</div>
 <div id="setPanel" class="soft"><button class="x" id="setClose">×</button><h4>视角设置</h4>
   <label>灵敏度 <b id="sensV">1.0</b><input type="range" id="sens" min="0.3" max="2.5" step="0.1" value="1"></label>
   <label><input type="checkbox" id="optSmooth" checked> 平滑转动（减少抖动）</label>
   <label><input type="checkbox" id="optBob" checked> 走路镜头晃动</label>
-  <label><input type="checkbox" id="optEdge"> 鼠标到屏幕边缘继续转</label>
+  <label id="edgeRow"><input type="checkbox" id="optEdge"> 鼠标到屏幕边缘继续转</label>
   <label><input type="checkbox" id="optInvert"> 上下反转</label>
   <label id="gyroRow"><input type="checkbox" id="optGyro"> 陀螺仪转视角（手机/平板）</label>
-  <p>也可以用 ← → 或 J / L 键转身。</p></div>
+  <p id="setTip">也可以用 ← → 或 J / L 键转身。</p></div>
 
 <div class="ovl" id="start"><div id="startBg"></div>
   <div id="awn"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div id="sign" class="soft"><div class="dots"></div><h1>街角超市</h1><p>CORNER MART · SINCE 2026</p></div>
   <div id="hang"><button id="startBtn">开始营业<small>OPEN · 点击翻牌</small></button></div>
-  <div class="btns"><button id="helpBtn">操作说明</button></div>
-  <div id="helpBox" class="soft">
+  <div class="btns"><button id="helpBtn">操作说明</button><button id="fsBtn" style="display:none">全屏</button></div>
+  <div id="helpBox" class="soft"><button class="x helpClose" id="helpClose">×</button><div id="helpTxt">
     <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>Shift</kbd> 跑，点一下画面锁定鼠标后移动鼠标转视角（手机：左下摇杆走路、右半屏滑动转视角、右下按钮扫码/扔/抓）；转得晕可以在左边“视角设置”里调灵敏度、关掉镜头晃动。手机平板可用陀螺仪<br>
     <kbd>左键</kbd> 扫码商品，或把箱子里的货一件件上架<br>
     <kbd>E</kbd> 拿起放下箱子、用电脑、翻门牌开门 · <kbd>R</kbd> 对准价签调价<br>
     <kbd>F</kbd> 对小偷喊“站住！”（喊错人扣口碑）· <kbd>M</kbd> 静音<br>
     连续找对零钱会攒连击，连击越高小费越多。<br><kbd>E</kbd> 能抓起任何东西，包括顾客；<kbd>按住左键</kbd> 蓄力扔出去。把小偷扔出店门有奖励，乱扔顾客会掉口碑、有人报警。<br>面包、牛奶、鸡蛋会过期：临期的对准货架按 <kbd>Q</kbd> 贴半价，过期的扔进垃圾桶。冰淇淋只能放冷冻柜。有顾客点名要货时，拿给他或直接扔给他。<br>推开店门就能上街：发传单拉客、坐购物车狂飙、踢消防栓、去对面 7-Twelve 捣乱。电脑里能买香蕉皮、喇叭、水枪等恶搞道具。在街上乱来会被大妈通缉，躲回店里就消停。
-  </div>
+  </div></div>
   <div id="note">老板守则：<br><em>找零别出错！</em></div>
-  <div id="ver">v0.7 · 街角超市</div>
+  <div id="ver">v0.8 · 街角超市</div>
 </div>
 
 <div class="ovl" id="pc"><div class="crt soft"><div class="glass"><div class="desk"><div class="win">
@@ -401,7 +666,7 @@ body.touch #keys,body.touch #lockHint{display:none!important}
   <div id="pcBody"></div>
 </div></div></div><div class="brand">CORNER-95</div><div class="sticky">牛奶快没了!!</div><div class="led"></div></div></div>
 
-<div class="ovl" id="cash"><div class="drawerWrap">
+<div class="ovl" id="cash"><div class="drawerWrap"><button class="x cashX" data-close title="先不收，回头到收银机继续">×</button>
   <div class="regTop soft"><div class="lcd"><div><small>合计</small><b id="cTotal"></b></div><div><small>顾客付</small><b id="cPaid"></b></div><div><small>应找 / 已找</small><b id="cDue"></b> <b id="cGiven" style="font-size:30px"></b></div></div>
     <div class="side2"><button id="cFake">验钞灯</button><button id="cUndo">撤销</button></div><button id="cOk">OK</button></div>
   <div id="cTray"></div>
@@ -413,6 +678,7 @@ body.touch #keys,body.touch #lockHint{display:none!important}
   <div class="lcd"><div class="r"><span>应收</span><b id="kTotal"></b></div><div id="kDisp">¥</div></div>
   <div id="keypad"></div>
   <div class="cardPic">街角银行<i></i>6222 •••• 0418</div>
+  <button class="x" data-close>× 稍后再收</button>
 </div></div>
 
 <div class="ovl" id="price"><div class="gun">
@@ -423,6 +689,13 @@ body.touch #keys,body.touch #lockHint{display:none!important}
   <div class="meter soft"><h4>顾客反应</h4><div class="seg"><i style="background:#8FDC9C">便宜</i><i style="background:#F2C14E">正常</i><i style="background:#FF8A7A">太贵</i></div><div id="needle"></div>
     绿：可能多拿一件<br>黄：正常购买<br>红：拿起又放下</div>
 </div></div>
+
+<div class="ovl" id="pause"><div class="pbox soft"><h3>暂停中</h3><div class="pgrid">
+  <button class="wide" id="pResume">继续营业</button>
+  <button id="pSet">视角设置</button><button id="pMute">音效 开</button>
+  <button id="pFs">全屏</button><button id="pHelp">操作说明</button></div>
+  <div id="pHelpTxt" class="phelp"></div>
+  <p>收银台、电脑、调价等界面都能点右上角 × 关掉。<br>切到后台时会自动暂停。</p></div></div>
 
 <div class="ovl" id="end"><div class="soft"><div class="receipt"><div id="endTitle"></div><div id="endBody"></div></div></div><div id="stamp">盈利<small>DAY 1</small></div><button id="nextDay">开始第 2 天</button></div>
 
@@ -533,10 +806,10 @@ function refreshLook(it) {
 function slotNote(s) {
   let near = 0, ex = 0;
   for (const it of s.items) { const u = it.userData; if (!LIFE[u.type]) continue; if (u.exp < G.day) ex++; else if (u.exp - G.day <= 1 && !u.disc) near++; }
-  return (ex ? ' · 过期 ' + ex + ' 件' : '') + (near ? ' · Q 贴半价(' + near + ')' : '');
+  return (ex ? ' · 过期 ' + ex + ' 件' : '') + (near ? TT(' · Q 贴半价(' + near + ')', ' · 可贴半价(' + near + ')') : '');
 }
 function discountAim() {
-  if (!aim || aim.k !== 'slot' || !aim.o.userData.slot.type) { toast('对准有临期商品的货架按 Q 贴半价'); return; }
+  if (!aim || aim.k !== 'slot' || !aim.o.userData.slot.type) { toast(TT('对准有临期商品的货架按 Q 贴半价', '对准有临期商品的货架，再点「半价」')); return; }
   const s = aim.o.userData.slot; let n = 0;
   for (const it of s.items) { const u = it.userData; if (LIFE[u.type] && u.exp >= G.day && u.exp - G.day <= 1 && !u.disc) { u.disc = 1; refreshLook(it); n++; } }
   if (!n) { toast(LIFE[s.type] ? '这格没有临期的' + P[s.type].n : P[s.type].n + '不会过期，不用打折'); SFX.bad(); return; }
@@ -553,7 +826,7 @@ function dayFresh() {
   let ex = 0, near = 0;
   for (const s of slots) for (const it of s.items) { refreshLook(it); const u = it.userData; if (!LIFE[u.type]) continue; if (u.exp < G.day) ex++; else if (u.exp - G.day <= 1 && !u.disc) near++; }
   if (ex) setTimeout(() => toast('昨晚有 ' + ex + ' 件商品过期发霉了，拿下来扔进垃圾桶', 'warn'), 2600);
-  if (near) setTimeout(() => toast('有 ' + near + ' 件临期商品，对准货架按 Q 贴半价'), 3600);
+  if (near) setTimeout(() => toast('有 ' + near + ' 件临期商品，' + TT('对准货架按 Q 贴半价', '对准货架点「半价」')), 3600);
 }
 function inspectExpired() {
   let n = 0; for (const s of slots) for (const it of s.items) if (it.userData.exp < G.day) n++;
@@ -638,6 +911,14 @@ addEventListener('deviceorientation', e => {
 const LOOK = { sens: 1, bob: true, edge: false, smooth: true, gyro: false, invert: false };
 const view = { yaw: 0, pitch: 0, init: false };
 const isTouch = () => (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
+// copy helper: keyboard/mouse wording on desktop, touch wording on phones/tablets
+const TT = (pc, touch) => isTouch() ? touch : pc;
+// key / button names used in prompts and tips
+const KN = {
+  act: () => TT('左键', '红键'), hold: () => TT('按住左键', '按住红键'), grab: () => TT('E', '抓/用'), drop: () => TT('E', '抓/用'),
+  price: () => TT('R', '调价'), disc: () => TT('Q', '半价'), shout: () => TT('F', '站住'),
+};
+const kTip = k => TT(KN[k](), '「' + KN[k]() + '」');
 function lookDelta(dx, dy, base) {
   if (!isFinite(dx) || !isFinite(dy)) return;
   if (Math.abs(dx) > 150 || Math.abs(dy) > 150) return;
@@ -714,7 +995,8 @@ catch (e) {
   note.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;background:#fff8ec;color:#4a3426;padding:8px 14px;border-radius:12px;font-size:14px;pointer-events:none';
   document.body.appendChild(note);
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouchEarly() ? 1.75 : 2));
+function isTouchEarly() { return (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window; }
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -728,7 +1010,17 @@ scene.fog = new THREE.Fog(0xf3e3cc, 20, 45);
 const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.03, 100);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+function fitView() {
+  const asp = innerWidth / innerHeight; camera.aspect = asp;
+  // keep a usable horizontal field of view when a phone is held upright
+  camera.fov = asp >= 1 ? 75 : Math.min(98, 2 * Math.atan(Math.tan(31 * Math.PI / 180) / asp) * 180 / Math.PI);
+  camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); cctvRect = null;
+}
+let cctvRect = null;
+addEventListener('resize', fitView);
+addEventListener('orientationchange', () => setTimeout(fitView, 250));
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (Math.abs(visualViewport.height - innerHeight) < 2) fitView(); });
+fitView();
 
 const grad = (() => { const t = new THREE.DataTexture(new Uint8Array([120, 195, 255]), 3, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 const mats = {};
@@ -1527,8 +1819,8 @@ const isOut = () => player.pos.z > 6.6;
 const TOOLS = [
   { id: 'banana', n: '香蕉皮 ×3', d: '丢在地上，谁踩谁滑飞', cost: 10, col: '#F2C14E' },
   { id: 'flyer', n: '传单 ×10', d: '砸中路人，他就会来你店里', cost: 8, col: '#FFF6E6' },
-  { id: 'mega', n: '扩音喇叭', d: '拿着按左键喊“全场半价”，路人全冲进来（其实没半价）', cost: 80, col: '#E5533D' },
-  { id: 'gun', n: '水枪', d: '拿着按左键滋人，能把追你的大妈滋滑倒', cost: 60, col: '#8FD3B6' },
+  { id: 'mega', n: '扩音喇叭', d: TT('拿着按左键喊“全场半价”，路人全冲进来（其实没半价）', '拿着点红键喊“全场半价”，路人全冲进来（其实没半价）'), cost: 80, col: '#E5533D' },
+  { id: 'gun', n: '水枪', d: TT('拿着按左键滋人，能把追你的大妈滋滑倒', '拿着点红键滋人，能把追你的大妈滋滑倒'), cost: 60, col: '#8FD3B6' },
   { id: 'tube', n: '充气人偶', d: '立在自家门口乱摇，客流 +20%', cost: 120, col: '#FF8A7A' },
   { id: 'fakesign', n: '假打折牌', d: '立在对面店门口，抢走他的客人', cost: 40, col: '#F2C14E' },
 ];
@@ -1714,7 +2006,7 @@ function doPrank(c) {
     const tex = canvasTex(256, 256, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#E5533D'; g.lineWidth = 14; g.strokeRect(7, 7, 242, 242); g.fillStyle = '#E5533D'; g.font = '900 64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('差评!', 128, 90); g.fillStyle = '#3B2A20'; g.font = '900 30px sans-serif'; g.fillText('这家店', 128, 160); g.fillText('不新鲜', 128, 200); });
     const a = plane(0.8, 0.8, tex, 4, 1.8, 6.72, 0), b = plane(0.8, 0.8, tex, 4, 1.8, 6.36, Math.PI);
     a.userData = { kind: 'poster' }; b.userData = { kind: 'poster' }; pickables.push(a, b); G.poster = [a, b];
-    banner('对面老板在你窗上贴了差评', '按 E 撕掉，不然客人变少');
+    banner('对面老板在你窗上贴了差评', TT('按 E 撕掉，不然客人变少', '对准海报点「抓/用」撕掉'));
   } else { G.rep -= 0.12; banner('对面老板在门口大喊“这家不新鲜”', '口碑 -0.1'); }
   say(c, '😏', 2.5); setMood(c, 'sneaky'); c.state = 'rback'; c.path = rivalPath(true, c); SFX.bad();
 }
@@ -1844,18 +2136,20 @@ function updateStreet(dt) {
   if (G.upg.selfpay && q && q.state === 'served' && !payFor && !nearCounter()) { q.selfT = (q.selfT || 0) + dt; if (q.selfT > 8) { const tot = q.basket.reduce((a, t2, i) => a + P[t2].price * ((q.muls && q.muls[i]) || 1), 0); G.money = r1(G.money + tot * 0.9); S.revenue += tot * 0.9; removeBelt(q); finishCustomer(q, true); toast('自助收银机结了一单 +' + fmt(tot * 0.9)); } }
   // timers & HUD
   if (G.megaT > 0) G.megaT -= dt; if (G.gunT > 0) G.gunT -= dt;
-  const out = isOut(); $('cctv').style.display = out ? 'block' : 'none';
+  const out = isOut(); if ((G.wasOut || false) !== out) { G.wasOut = out; $('cctv').style.display = out ? 'block' : 'none'; document.body.classList.toggle('out', out); cctvRect = null; }
   if (out) { const waiting = queue.length + (payFor ? 1 : 0); $('cctvTxt').textContent = waiting ? '排队 ' + waiting + ' 人' + (queue[0] && queue[0].state === 'served' ? ' · 有人在按铃' : '') : '店里很安静'; }
   const ws = Math.floor(G.wanted); let st = ''; for (let i = 1; i <= 5; i++) st += starSvg(i <= ws ? '#E5533D' : '#fff');
   if ($('wantedStars').dataset.v !== st) { $('wantedStars').innerHTML = st; $('wantedStars').dataset.v = st; $('wanted').style.display = ws ? 'flex' : 'none'; }
   const night = G.time >= 19 * 60; for (const l of streetLamps) l.material.color.setHex(night ? 0xfff1a8 : 0xd8d0c0);
 }
 // ---------- cart riding ----------
-function rideCart(b) { G.ride = b; b.held = true; b.rest = false; unpick(b.obj); b.vel.set(0, 0, 0); scanVM.visible = false; toast('坐进购物车了：W 加速，Shift 冲刺，E 下车'); ach('cart'); }
+function rideCart(b) { G.ride = b; b.held = true; b.rest = false; unpick(b.obj); b.vel.set(0, 0, 0); scanVM.visible = false; toast(TT('坐进购物车了：W 加速，Shift 冲刺，E 下车', '坐进购物车：摇杆往前冲，推到底加速，点「下车」下来')); ach('cart'); }
 function dismount() { const b = G.ride; G.ride = null; b.held = false; b.rest = false; b.vel.multiplyScalar(0.5); scanVM.visible = !G.hold && !G.grab; const p = b.obj.position; const off = V(Math.cos(player.yaw) * 0.8, -Math.sin(player.yaw) * 0.8); if (!blocked(p.x + off.x, p.z + off.z)) player.pos.set(p.x + off.x, 0, p.z + off.z); }
 function rideUpdate(dt) {
   const b = G.ride, p = b.obj.position, f = V(-Math.sin(player.yaw), -Math.cos(player.yaw));
-  const acc = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), boost = keys.ShiftLeft || keys.ShiftRight;
+  const st = G.stick && G.stick.m > 0 ? G.stick : null;
+  const acc = st ? clamp(-st.y * 1.3, -1, 1) : (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), boost = keys.ShiftLeft || keys.ShiftRight || (st && st.run);
+  if (st && Math.abs(st.x) > 0.25) player.yaw -= st.x * 1.7 * dt;
   b.vel.addScaledVector(f, acc * (boost ? 11 : 6) * dt); b.vel.y = 0; b.vel.multiplyScalar(Math.exp(-0.45 * dt));
   const sp = b.vel.length(), max = boost ? 11 : 8; if (sp > max) b.vel.multiplyScalar(max / sp);
   const nx = p.x + b.vel.x * dt, nz = p.z + b.vel.z * dt;
@@ -1897,7 +2191,9 @@ function updatePlayer(dt) {
   let fx = 0, fz = 0;
   if (keys.KeyW || keys.ArrowUp) fz -= 1; if (keys.KeyS || keys.ArrowDown) fz += 1; if (keys.KeyA) fx -= 1; if (keys.KeyD) fx += 1;
   if (keys.ArrowLeft || keys.KeyJ) player.yaw += dt * 1.6 * LOOK.sens; if (keys.ArrowRight || keys.KeyL) player.yaw -= dt * 1.6 * LOOK.sens;
-  const len = Math.hypot(fx, fz), sp = (keys.ShiftLeft || keys.ShiftRight ? 5.2 : 3.2) * (G.hold ? 0.85 : 1);
+  let ana = 1; const st = G.stick;
+  if (st && st.m > 0) { fx = st.x; fz = st.y; ana = st.run ? 1 : 0.45 + 0.55 * Math.min(1, st.m); }
+  const len = Math.hypot(fx, fz), sp = (keys.ShiftLeft || keys.ShiftRight || (st && st.run) ? 5.2 : 3.2) * (G.hold ? 0.85 : 1) * ana;
   if (len) {
     fx /= len; fz /= len; const s = Math.sin(player.yaw), co = Math.cos(player.yaw);
     const mx = (fx * co + fz * s) * sp * dt, mz = (-fx * s + fz * co) * sp * dt;
@@ -1932,7 +2228,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true; initAudio();
   if (e.code === 'Escape' && uiOpen === 'set') { $('setClose').onclick(); return; }
   if (e.code === 'Escape') { if (uiOpen && uiOpen !== 'start' && uiOpen !== 'end') closeOverlay(); return; }
-  if (e.code === 'KeyM') { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.5; $('mute').textContent = muted ? '音效 关' : '音效 开'; }
+  if (e.code === 'KeyM') toggleMute();
   if (uiOpen === 'card') { if (/^Digit\d$/.test(e.code)) cardKey(e.code.slice(5)); else if (e.code === 'Period' || e.code === 'NumpadDecimal') cardKey('.'); else if (e.code === 'Backspace') cardKey('⌫'); else if (e.code === 'Enter') cardKey('OK'); return; }
   if (uiOpen || !G.started) return;
   if (e.code === 'KeyE') interact(); if (e.code === 'KeyF') shout(); if (e.code === 'KeyR') pricing(); if (e.code === 'KeyQ') discountAim();
@@ -1956,31 +2252,41 @@ function updateAim() {
   }
   for (const s of slots) if (s.hit.material !== hiddenMat) s.hit.material = hiddenMat;
   let txt = '', hot = !!aim;
+  // ctx drives the context-sensitive touch buttons (label of the red / grab buttons, which extras are shown)
+  const ctx = { act: '', actSub: '', grab: '', price: false, disc: false };
+  const A = KN.act(), Gk = KN.grab(), dropTip = TT(' · E 放下', ' · 「抓/用」放下');
   if (aim) {
     const u = aim.o.userData;
-    if (aim.k === 'belt') txt = '[左键] 扫码 ' + P[u.type].e + P[u.type].n;
+    if (aim.k === 'belt') { txt = '[' + A + '] 扫码 ' + P[u.type].e + P[u.type].n; if (!G.hold) ctx.act = '扫码'; }
     else if (aim.k === 'slot') {
       const s = u.slot;
-      if (G.hold) { const ok = canAccept(s, G.hold.type); s.hit.material = ok ? glowMat : badMat; txt = ok ? '[左键] 上架 ' + P[G.hold.type].n : (s.items.length >= s.cap ? '这格满了' : (s.accept(G.hold.type) ? '这格放着别的商品' : '这里放不了' + P[G.hold.type].n)); }
-      else if (s.type && s.items.length) txt = '[E] 拿起 ' + P[s.type].n + ' · ' + fmt(P[s.type].price) + ' · 库存 ' + s.items.length + ' · R 调价' + slotNote(s);
-      else if (s.type) txt = P[s.type].n + ' 卖光了 · ' + fmt(P[s.type].price) + ' · R 调价';
+      if (G.hold) { const ok = canAccept(s, G.hold.type); s.hit.material = ok ? glowMat : badMat; txt = ok ? '[' + A + '] 上架 ' + P[G.hold.type].n : (s.items.length >= s.cap ? '这格满了' : (s.accept(G.hold.type) ? '这格放着别的商品' : '这里放不了' + P[G.hold.type].n)); if (ok) ctx.act = '上架'; }
+      else if (s.type && s.items.length) { txt = '[' + Gk + '] 拿起 ' + P[s.type].n + ' · ' + fmt(P[s.type].price) + ' · 库存 ' + s.items.length + TT(' · R 调价', '') + slotNote(s); ctx.grab = '拿起'; }
+      else if (s.type) txt = P[s.type].n + ' 卖光了 · ' + fmt(P[s.type].price) + TT(' · R 调价', ' · 可调价');
       else { txt = '空货位 · 去后屋电脑进货'; hot = false; }
+      if (s.type && !G.hold) { ctx.price = true; ctx.disc = !!LIFE[s.type]; }
     }
-    else if (aim.k === 'cust') { const c = u.c; txt = '[E] 拎起' + c.d.n + (c.ask ? '（想要' + P[c.ask].n + '）' : '') + (c.type === 'thief' && c.basket.length ? '（他兜里有赃物！）' : ''); }
-    else if (aim.k === 'loose') txt = G.hold ? '先放下箱子' : u.body && u.body.cart ? '[E] 坐进购物车（W 冲，Shift 加速）' : '[E] 捡起 ' + (P[u.type] ? P[u.type].n : u.name);
-    else if (aim.k === 'box') txt = G.hold ? '手上已经有箱子了' : '[E] 拿起 ' + P[u.type].e + P[u.type].n + ' 箱（' + u.count + '件）';
-    else if (aim.k === 'hydrant') txt = hydrant.t > 0 ? '正在喷水' : '[E] 踢一脚消防栓';
-    else if (aim.k === 'poster') txt = '[E] 撕掉差评海报';
-    else if (aim.k === 'pc') txt = '[E] 使用电脑 · 进货 / 升级 / 恶搞道具';
-    else if (aim.k === 'sign') txt = G.closedForDay ? '今天已打烊' : '[E] ' + (G.open ? '翻牌：暂停营业' : '翻牌：开门营业');
-    else if (aim.k === 'register') txt = payFor ? '[E] 继续收款' : '收银机';
-  } else if (G.hold) txt = '[左键] 按住蓄力扔箱子 · E 放下';
-  if (G.grab) { const gb = G.grab.b, sl = aim && aim.k === 'slot' ? aim.o.userData.slot : null;
-    if (gb.tool === 'mega') txt = '[左键] 大喊“全场半价！” · E 放下'; else if (gb.tool === 'gun') txt = '[左键] 滋水 · E 放下'; else
-    if (gb.kind === 'item' && aim && aim.k === 'cust' && aim.o.userData.c.ask === gb.type) txt = '[左键] 递给他 ' + P[gb.type].n;
-    else if (gb.kind === 'item' && sl && canAccept(sl, gb.type)) { sl.hit.material = glowMat; txt = '[左键] 放回货架 ' + P[gb.type].n; }
-    else txt = '[左键] 按住蓄力 扔' + (gb.kind === 'cust' ? '出去' : '') + ' · E/右键 放下'; hot = true; }
-  if (txt !== G.lastPrompt) { G.lastPrompt = txt; const mm = txt.match(/^\[(.+?)\]\s*(.*)$/); $('promptTxt').innerHTML = mm ? `<kbd>${mm[1]}</kbd><span></span>` : '<span></span>'; $('promptTxt').lastChild.textContent = stripEmo(mm ? mm[2] : txt); const pr = $('prompt'); pr.classList.remove('swing'); void pr.offsetWidth; if (txt) pr.classList.add('swing'); }
+    else if (aim.k === 'cust') { const c = u.c; txt = '[' + Gk + '] 拎起' + c.d.n + (c.ask ? '（想要' + P[c.ask].n + '）' : '') + (c.type === 'thief' && c.basket.length ? '（他兜里有赃物！）' : ''); ctx.grab = '拎起'; }
+    else if (aim.k === 'loose') { txt = G.hold ? '先放下箱子' : u.body && u.body.cart ? '[' + Gk + '] 坐进购物车' + TT('（W 冲，Shift 加速）', '（摇杆冲，推到底加速）') : '[' + Gk + '] 捡起 ' + (P[u.type] ? P[u.type].n : u.name); if (!G.hold) ctx.grab = u.body && u.body.cart ? '坐车' : '捡起'; }
+    else if (aim.k === 'box') { txt = G.hold ? '手上已经有箱子了' : '[' + Gk + '] 拿起 ' + P[u.type].e + P[u.type].n + ' 箱（' + u.count + '件）'; if (!G.hold) ctx.grab = '抱箱'; }
+    else if (aim.k === 'hydrant') { txt = hydrant.t > 0 ? '正在喷水' : '[' + Gk + '] 踢一脚消防栓'; if (hydrant.t <= 0) ctx.grab = '踢'; }
+    else if (aim.k === 'poster') { txt = '[' + Gk + '] 撕掉差评海报'; ctx.grab = '撕掉'; }
+    else if (aim.k === 'pc') { txt = '[' + Gk + '] 使用电脑 · 进货 / 升级 / 恶搞道具'; ctx.grab = '用电脑'; }
+    else if (aim.k === 'sign') { txt = G.closedForDay ? '今天已打烊' : '[' + Gk + '] ' + (G.open ? '翻牌：暂停营业' : '翻牌：开门营业'); if (!G.closedForDay) ctx.grab = G.open ? '关门' : '开门'; }
+    else if (aim.k === 'register') { txt = payFor ? '[' + Gk + '] 继续收款' : '收银机'; if (payFor) ctx.grab = '收款'; }
+  } else if (G.hold) txt = TT('[左键] 按住蓄力扔箱子 · E 放下', '[按住红键] 蓄力扔箱子 · 「抓/用」放下');
+  if (G.hold && !ctx.act) { ctx.act = '扔'; ctx.actSub = '按住蓄力'; }
+  if (G.hold && !ctx.grab) ctx.grab = '放下';
+  if (G.grab) { const gb = G.grab.b, sl = aim && aim.k === 'slot' ? aim.o.userData.slot : null; ctx.grab = '放下'; ctx.price = ctx.disc = false;
+    if (gb.tool === 'mega') { txt = '[' + A + '] 大喊“全场半价！”' + dropTip; ctx.act = '喊话'; } else if (gb.tool === 'gun') { txt = '[' + A + '] 滋水' + dropTip; ctx.act = '滋水'; } else
+    if (gb.kind === 'item' && aim && aim.k === 'cust' && aim.o.userData.c.ask === gb.type) { txt = '[' + A + '] 递给他 ' + P[gb.type].n; ctx.act = '递给他'; }
+    else if (gb.kind === 'item' && sl && canAccept(sl, gb.type)) { sl.hit.material = glowMat; txt = '[' + A + '] 放回货架 ' + P[gb.type].n; ctx.act = '放回'; }
+    else { const who = gb.kind === 'cust' ? '出去' : ''; txt = TT('[左键] 按住蓄力 扔' + who + ' · E/右键 放下', '[按住红键] 蓄力扔' + who + ' · 「抓/用」放下'); ctx.act = '扔'; ctx.actSub = '按住蓄力'; } hot = true; }
+  if (G.ride) { ctx.grab = '下车'; ctx.act = ''; }
+  G.ctx = ctx;
+  if (txt !== G.lastPrompt) { G.lastPrompt = txt; const mm = txt.match(/^\[(.+?)\]\s*(.*)$/);
+    const kc = !mm || !isTouch() ? '' : /红键/.test(mm[1]) ? 'kAct' : mm[1] === '抓/用' ? 'kGrab' : 'kSm';
+    $('promptTxt').innerHTML = mm ? `<kbd class="${kc}">${mm[1]}</kbd><span></span>` : '<span></span>'; $('promptTxt').lastChild.textContent = stripEmo(mm ? mm[2] : txt); const pr = $('prompt'); pr.classList.remove('swing'); void pr.offsetWidth; if (txt) pr.classList.add('swing'); }
   $('prompt').style.opacity = txt ? 1 : 0;
   $('cross').className = hot ? 'hot' : '';
 }
@@ -1994,7 +2300,7 @@ function primary() {
     const from = it.position.clone(), to = V(-5.75, 1.6).setY(1.07);
     tween(0.3, k => { it.position.lerpVectors(from, to, k); it.position.y += Math.sin(k * Math.PI) * 0.15; }, () => scene.remove(it));
     if (c.scanned === c.belt.length) setTimeout(() => { if (c.state === 'served' && !payFor) openPay(c); }, 450);
-  } else if (aim.k === 'belt' && G.hold) toast('先把箱子放下（E）再扫码');
+  } else if (aim.k === 'belt' && G.hold) toast(TT('先把箱子放下（E）再扫码', '先点「放下」把箱子放下再扫码'));
   else if (aim.k === 'slot' && G.hold) {
     const s = u.slot;
     if (addToSlot(s, G.hold.type, true, G.hold.exp)) {
@@ -2123,7 +2429,7 @@ function fakeCheck() { if (!payFor) return; if (payFor.fake) { toast('🔦 验�
 let pcTab = 'order';
 function openPC(tab) { pcTab = tab; renderPC(); showOverlay('pc'); if (G.tut === 0) { } }
 function ordersHtml() {
-  if (!G.orders.length) return '下单后约 10 秒送到后门储藏室，按 E 抱箱上架。';
+  if (!G.orders.length) return TT('下单后约 10 秒送到后门储藏室，按 E 抱箱上架。', '下单后约 10 秒送到后门储藏室，对准箱子点「抓/用」抱起来上架。');
   return '<svg class="truck" viewBox="0 0 80 40"><rect x="2" y="4" width="50" height="26" fill="#E5533D" stroke="#000" stroke-width="2"/><rect x="52" y="12" width="24" height="18" fill="#F2C14E" stroke="#000" stroke-width="2"/><circle cx="16" cy="32" r="6" fill="#333"/><circle cx="64" cy="32" r="6" fill="#333"/></svg><b>配送中</b>' + G.orders.map(o => { const n = Math.round(10 - o.eta); let bars = ''; for (let i = 0; i < 10; i++) bars += `<i class="${i < n ? '' : 'e'}"></i>`; return `<span>${P[o.type].n}</span><div class="prog">${bars}</div>`; }).join('');
 }
 function renderPC() {
@@ -2155,13 +2461,13 @@ function buyUpg(id) {
 }
 // pricing
 let priceType = null;
-function pricing() { if (!aim || aim.k !== 'slot' || !aim.o.userData.slot.type) { toast('对准货架价签按 R 调价'); return; } priceType = aim.o.userData.slot.type; renderPrice(); showOverlay('price'); }
+function pricing() { if (!aim || aim.k !== 'slot' || !aim.o.userData.slot.type) { toast(TT('对准货架价签按 R 调价', '先对准货架价签，再点「调价」')); return; } priceType = aim.o.userData.slot.type; renderPrice(); showOverlay('price'); }
 function renderPrice() {
   const p = P[priceType], s0 = slots.filter(s => s.type === priceType).reduce((a, s) => a + s.items.length, 0);
   $('prIc').innerHTML = icoSvg(priceType); $('prE').innerHTML = `${p.n}<small>店内库存 ${s0} 件</small>`;
   $('prV').textContent = p.price.toFixed(2); const v = $('prV'); v.classList.remove('bump'); void v.offsetWidth; v.classList.add('bump');
   $('prInfo').innerHTML = `<span>进价</span><b>${p.cost.toFixed(2)}</b><span>市场价</span><b>${p.mkt.toFixed(2)}</b><div class="pf"><span>每件赚</span><b style="color:${p.price - p.cost >= 0 ? '#2E9E5B' : '#E5533D'}">${(p.price - p.cost >= 0 ? '+' : '') + (p.price - p.cost).toFixed(2)}</b></div>`;
-  const r = p.price / p.mkt, pos = r < 0.95 ? 0 : r <= 1.2 ? 1 : 2; $('needle').style.marginLeft = (36 + pos * 86) + 'px';
+  const r = p.price / p.mkt, pos = r < 0.95 ? 0 : r <= 1.2 ? 1 : 2; $('needle').style.marginLeft = `calc(${((pos + 0.5) / 3 * 100).toFixed(2)}% - 12px)`;
 }
 function adjPrice(d) { const p = P[priceType]; p.price = clamp(r1(p.price + d), 0.5, 99); refreshTags(priceType); renderPrice(); SFX.key(); }
 
@@ -2171,7 +2477,7 @@ function toast(t, kind) {
   if (!kind) kind = /完成|抓到|好评|上手|拦下|来电|货到|已升级|真钞/.test(raw) ? 'good' : /停电|暴雨|假钞|网红|提醒|预报|21:00/.test(raw) ? 'warn' : '';
   const lab = kind === 'good' ? '好消息' : kind === 'warn' ? '广播' : '注意';
   const d = document.createElement('div'); d.className = 'toast ' + kind; d.innerHTML = `<i>${lab}</i><span></span>`; d.lastChild.textContent = txt;
-  $('toasts').appendChild(d); setTimeout(() => d.remove(), 3300); while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
+  $('toasts').appendChild(d); setTimeout(() => d.remove(), 3300); const tMax = matchMedia('(max-height:600px)').matches ? 2 : 3; while ($('toasts').children.length > tMax) $('toasts').firstChild.remove();
 }
 function floatText(t, col, sub) { const d = document.createElement('div'); d.className = 'float'; d.textContent = stripEmo(t); if (col) d.style.color = col; if (sub) { const s2 = document.createElement('small'); s2.textContent = sub; d.appendChild(s2); } document.body.appendChild(d); setTimeout(() => d.remove(), 1300); }
 function shake() { document.body.classList.add('shakeAll'); setTimeout(() => document.body.classList.remove('shakeAll'), 350); }
@@ -2202,11 +2508,11 @@ function updateHUD() {
 }
 // ---------- tutorial ----------
 const TUT = [
-  { t: '① 去后面储藏室，对着电脑按 E 订一箱货', p: V(-7.5, -9.0), y: 1.9 },
-  { t: '② 货到了！走过去按 E 抱起箱子', p: null, y: 1.2 },
-  { t: '③ 对准发光的货位，左键一件件上架（放 3 件）', p: V(-0.95, -2.5), y: 2.3 },
-  { t: '④ 走到门口，对着门牌按 E 开门营业', p: V(1.5, 6.3), y: 2.4 },
-  { t: '⑤ 绕到收银台后面，左键扫码，再找零收钱', p: V(-7.2, 3.0), y: 2.3 },
+  { t: TT('① 去后面储藏室，对着电脑按 E 订一箱货', '① 去后面储藏室，对着电脑点「抓/用」订一箱货'), p: V(-7.5, -9.0), y: 1.9 },
+  { t: TT('② 货到了！走过去按 E 抱起箱子', '② 货到了！走过去点「抓/用」抱起箱子'), p: null, y: 1.2 },
+  { t: TT('③ 对准发光的货位，左键一件件上架（放 3 件）', '③ 对准发光货位，点红键一件件上架（放 3 件）'), p: V(-0.95, -2.5), y: 2.3 },
+  { t: TT('④ 走到门口，对着门牌按 E 开门营业', '④ 走到门口，对着门牌点「抓/用」开门营业'), p: V(1.5, 6.3), y: 2.4 },
+  { t: TT('⑤ 绕到收银台后面，左键扫码，再找零收钱', '⑤ 绕到收银台后面，点红键扫码，再找零收钱'), p: V(-7.2, 3.0), y: 2.3 },
 ];
 const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.4, 16), new THREE.MeshBasicMaterial({ color: 0xf7b500 })); arrow.rotation.x = Math.PI; scene.add(arrow);
 function nextTut() { G.tut++; SFX.good(); if (G.tut >= TUT.length) { $('tut').style.display = 'none'; arrow.visible = false; toast('🎉 上手了！接下来自己经营吧'); } }
@@ -2302,7 +2608,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (G.slow > 0) { G.slow -= dt; dt *= 0.3; }
-  if (G.started) {
+  if (G.started && !isPaused()) {
     if (!uiOpen) { if (G.ride) rideUpdate(dt); else updatePlayer(dt); edgeTurn(dt); } else applyView(dt);
     lockHint();
     camRight.set(1, 0, 0).applyQuaternion(camera.quaternion);
@@ -2314,48 +2620,143 @@ function loop(now) {
     const arrived = G.orders.filter(o => o.eta <= 0); if (arrived.length) { G.orders = G.orders.filter(o => o.eta > 0); arrived.forEach(o => spawnBox(o.type)); SFX.horn(); toast('货到了！后门储藏室：' + arrived.map(o => P[o.type].n).join('、')); if (uiOpen === 'pc') renderPC(); }
     if (uiOpen === 'pc' && G.orders.length) { G.pcT = (G.pcT || 0) - dt; if (G.pcT <= 0) { G.pcT = 0.5; const ob = document.querySelector('#pcBody .orders'); if (ob) ob.innerHTML = ordersHtml(); $('pcMoney').textContent = '余额 ' + fmt(G.money); } }
     if (!uiOpen) updateAim();
+    if (touchOn) updateTouchUI();
     updateLight(); updateTut(now / 1000);
     G.hudT = (G.hudT || 0) - dt; if (G.hudT <= 0) { G.hudT = 0.15; updateHUD(); if (uiOpen === 'pc') $('pcMoney').textContent = fmt(G.money); }
   }
   for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; tw.t += dt; const k = Math.min(1, tw.t / tw.dur); tw.fn(k); if (k >= 1) { tweens.splice(i, 1); tw.done && tw.done(); } }
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life -= dt; p.v.y -= 9 * dt; p.s.position.addScaledVector(p.v, dt); p.s.material.opacity = Math.min(1, p.life * 2); if (p.life <= 0) { scene.remove(p.s); parts.splice(i, 1); } }
   renderer.render(scene, camera);
-  if (G.started && isOut() && camCCTV && renderer.setScissorTest) { const w = 320, h = 180, x = innerWidth - 24 - w, y = 70; renderer.setScissorTest(true); renderer.setScissor(x, y, w, h); renderer.setViewport(x, y, w, h); renderer.render(scene, camCCTV); renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); }
+  if (G.started && isOut() && camCCTV && renderer.setScissorTest) {
+    if (!cctvRect || !cctvRect.w) { const el = $('cctv'), r = el.getBoundingClientRect(), bw = el.clientLeft || 0; cctvRect = { x: Math.round(r.left + bw), y: Math.round(innerHeight - r.bottom + bw), w: Math.round(r.width - bw * 2), h: Math.round(r.height - bw * 2) }; if (camCCTV.aspect !== cctvRect.w / cctvRect.h && cctvRect.h > 0) { camCCTV.aspect = cctvRect.w / cctvRect.h; camCCTV.updateProjectionMatrix(); } }
+    const { w, h, x, y } = cctvRect; if (w > 0 && h > 0) { renderer.setScissorTest(true); renderer.setScissor(x, y, w, h); renderer.setViewport(x, y, w, h); renderer.render(scene, camCCTV); renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); } }
 }
 camera.position.set(1.5, 1.62, 4.6);
 requestAnimationFrame(loop);
 
 // ---------- DOM wiring ----------
+// ---------- touch / phone layer ----------
+let touchOn = false;
+const HELP_TOUCH = `<b>走路</b>：在屏幕左下按住拖动（摇杆会跟着手指出现），推到底是跑<br>
+<b>转视角</b>：右半屏任意处滑动；太快太慢在「暂停 → 视角设置」调灵敏度，晕的话关掉镜头晃动，也能开陀螺仪<br>
+<b>红键</b>（右下大按钮）：扫码、上架、递货、用道具；手上拿着东西时<b>按住蓄力，松手扔出去</b><br>
+<b>抓/用</b>：拿起任何东西（包括顾客）、抱箱、用电脑、翻门牌开门、坐购物车；手上有东西时变成「放下」<br>
+<b>调价 / 半价</b>：对准货架价签才会出现；<b>站住</b>：对着可疑的人点（喊错人扣口碑）<br>
+<b>暂停</b>（右上 ❚❚）：音效、视角设置、全屏；收银台、电脑、调价界面点 × 关闭<br>
+连续找对零钱会攒连击，连击越高小费越多。把小偷扔出店门有奖励，乱扔顾客会掉口碑、有人报警。<br>
+面包、牛奶、鸡蛋会过期：临期的对准货架点「半价」，过期的扔进垃圾桶。冰淇淋只能放冷冻柜。有顾客点名要货时，拿给他或直接扔给他。<br>
+推开店门就能上街：发传单拉客、坐购物车狂飙、踢消防栓、去对面 7-Twelve 捣乱。电脑里能买恶搞道具。在街上乱来会被大妈通缉，躲回店里就消停。`;
+const portraitNow = () => window.matchMedia && matchMedia('(orientation: portrait)').matches;
+const rotateBlocking = () => touchOn && portraitNow() && !document.body.classList.contains('portraitOK');
+function isPaused() { return uiOpen === 'pause' || (uiOpen === 'set' && G.setFromPause) || rotateBlocking(); }
+const fsEl = document.documentElement;
+const fsSupported = () => !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function goFS(lock) {
+  try {
+    const req = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen; if (!req || fsActive()) { if (lock) lockLand(); return; }
+    const r = req.call(fsEl, { navigationUI: 'hide' }); if (r && r.then) r.then(() => { if (lock) lockLand(); }).catch(() => { });
+  } catch (e) { }
+}
+function lockLand() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } }
+function exitFS() { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { } }
+function syncFS() { const t = fsActive() ? '退出全屏' : '全屏'; $('fsBtn').textContent = t; $('pFs').textContent = t; }
+document.addEventListener('fullscreenchange', () => { syncFS(); setTimeout(fitView, 200); });
+document.addEventListener('webkitfullscreenchange', syncFS);
+function toggleMute() { initAudio(); muted = !muted; if (master) master.gain.value = muted ? 0 : 0.5; const t = muted ? '音效 关' : '音效 开'; $('mute').textContent = t; $('pMute').textContent = t; }
+function openPause() { if (!G.started || (uiOpen && uiOpen !== 'set')) return; if (uiOpen === 'set') $('setClose').onclick(); $('pMute').textContent = muted ? '音效 关' : '音效 开'; syncFS(); $('pHelpTxt').classList.remove('show'); showOverlay('pause'); }
+function touchLook(dx, dy) {
+  if (!isFinite(dx) || !isFinite(dy)) return;
+  const mag = Math.hypot(dx, dy), acc = 1 + Math.min(mag, 28) / 28 * 0.6; // gentle acceleration: slow drags stay precise, flicks turn fast
+  const k = 0.0042 * LOOK.sens * acc;
+  player.yaw -= dx * k; player.pitch = clamp(player.pitch - dy * k * 0.8 * (LOOK.invert ? -1 : 1), -1.35, 1.35);
+}
 function setupTouch() {
-  if (!isTouch()) return; document.body.classList.add('touch');
-  const stick = $('tStick'), knob = $('tKnob'); let sid = null, sx = 0, sy = 0, lid = null, lx = 0, ly = 0;
-  const setKeys = (x, y) => { const m = Math.hypot(x, y); keys.KeyW = y < -0.3; keys.KeyS = y > 0.3; keys.KeyA = x < -0.3; keys.KeyD = x > 0.3; keys.ShiftLeft = m > 0.95; };
-  const prevent = e => { e.preventDefault(); e.stopPropagation(); };
+  if (!isTouch()) return; touchOn = true; document.body.classList.add('touch');
+  const stick = $('tStick'), knob = $('tKnob'), R = 52, DZ = 0.16;
+  let sid = null, sx = 0, sy = 0, lid = null, lx = 0, ly = 0;
+  const prevent = e => { if (e.cancelable) e.preventDefault(); e.stopPropagation(); };
+  const inStickZone = (x, y) => portraitNow() ? x < innerWidth * 0.5 && y > innerHeight * 0.55 : x < innerWidth * 0.45 && y > innerHeight * 0.3;
+  const stickEnd = () => { sid = null; knob.style.transform = ''; stick.classList.remove('on', 'run'); stick.style.left = stick.style.top = stick.style.bottom = ''; G.stick = null; };
   $('touchUI').addEventListener('touchstart', e => { initAudio(); for (const t of e.changedTouches) {
     if (t.target.closest('.tb')) continue;
-    if (sid == null && t.clientX < innerWidth * 0.42 && t.clientY > innerHeight * 0.35) { sid = t.identifier; const r = stick.getBoundingClientRect(); sx = r.left + r.width / 2; sy = r.top + r.height / 2; }
-    else if (lid == null) { lid = t.identifier; lx = t.clientX; ly = t.clientY; }
+    if (sid == null && inStickZone(t.clientX, t.clientY)) {
+      // floating stick: the base jumps under the thumb, clamped so it stays on screen
+      sid = t.identifier; const half = stick.offsetWidth / 2;
+      sx = clamp(t.clientX, half + 6, innerWidth * 0.5); sy = clamp(t.clientY, half + 6, innerHeight - half - 6);
+      stick.style.left = (sx - half) + 'px'; stick.style.top = (sy - half) + 'px'; stick.style.bottom = 'auto';
+      stick.classList.add('on', 'used'); G.stick = { x: 0, y: 0, m: 0, run: false };
+    } else if (lid == null) { lid = t.identifier; lx = t.clientX; ly = t.clientY; }
   } prevent(e); }, { passive: false });
   $('touchUI').addEventListener('touchmove', e => { for (const t of e.changedTouches) {
-    if (t.identifier === sid) { let dx = (t.clientX - sx) / 60, dy = (t.clientY - sy) / 60; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } knob.style.transform = `translate(${dx * 44}px,${dy * 44}px)`; setKeys(dx, dy); }
-    else if (t.identifier === lid) { if (!uiOpen && G.started) lookDelta(t.clientX - lx, t.clientY - ly, 0.0042); lx = t.clientX; ly = t.clientY; }
+    if (t.identifier === sid) {
+      let dx = (t.clientX - sx) / R, dy = (t.clientY - sy) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+      knob.style.transform = `translate(${dx * R}px,${dy * R}px)`;
+      const mm = Math.min(1, m), eff = mm < DZ ? 0 : (mm - DZ) / (1 - DZ);
+      G.stick = eff ? { x: dx / mm * eff, y: dy / mm * eff, m: eff, run: eff > 0.92 } : { x: 0, y: 0, m: 0, run: false };
+      stick.classList.toggle('run', eff > 0.92);
+    } else if (t.identifier === lid) { if (!uiOpen && G.started) touchLook(t.clientX - lx, t.clientY - ly); lx = t.clientX; ly = t.clientY; }
   } prevent(e); }, { passive: false });
-  const end = e => { for (const t of e.changedTouches) { if (t.identifier === sid) { sid = null; knob.style.transform = ''; setKeys(0, 0); } if (t.identifier === lid) lid = null; } };
+  const end = e => { for (const t of e.changedTouches) { if (t.identifier === sid) stickEnd(); if (t.identifier === lid) lid = null; } };
   $('touchUI').addEventListener('touchend', end); $('touchUI').addEventListener('touchcancel', end);
-  const btn = (id, down, up) => { const b = $(id); b.addEventListener('touchstart', e => { prevent(e); initAudio(); if (!uiOpen && G.started) down(); }, { passive: false }); if (up) { b.addEventListener('touchend', e => { prevent(e); up(); }, { passive: false }); b.addEventListener('touchcancel', () => up()); } };
+  const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) { } };
+  const btn = (id, down, up, always) => { const b = $(id);
+    b.addEventListener('touchstart', e => { prevent(e); initAudio(); b.classList.add('down'); buzz(); if (always || (!uiOpen && G.started)) down(); }, { passive: false });
+    const rel = e => { if (e) prevent(e); b.classList.remove('down'); if (up) up(); };
+    b.addEventListener('touchend', rel, { passive: false }); b.addEventListener('touchcancel', () => rel()); };
   btn('tAct', () => { if (wantCharge()) { G.charging = true; G.charge = 0; $('tAct').classList.add('on'); } else primary(); }, () => { $('tAct').classList.remove('on'); if (G.charging) { G.charging = false; doThrow(); } });
-  btn('tGrab', () => interact()); btn('tDrop', () => { if (G.ride) dismount(); else if (G.grab) dropGrab(); else if (G.hold) interact(); });
+  btn('tGrab', () => interact());
   btn('tR', () => pricing()); btn('tQ', () => discountAim()); btn('tF', () => shout());
-  setInterval(() => { const a = $('tAct'); const lab = G.grab || G.hold ? (G.grab && G.grab.b.tool === 'mega' ? '喊话' : G.grab && G.grab.b.tool === 'gun' ? '滋水' : '扔') : '扫码'; if (a.dataset.l !== lab) { a.dataset.l = lab; a.innerHTML = lab + '<small>' + (lab === '扔' ? '按住蓄力' : lab === '扫码' ? '上架/点击' : '') + '</small>'; } }, 200);
+  btn('tMenu', () => openPause(), null, true);
+  // keep the page itself from scrolling / bouncing / zooming; overlays and panels still scroll
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !e.target.closest('.ovl, #setPanel, #helpBox, #pcBody')) { if (e.cancelable) e.preventDefault(); } }, { passive: false });
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { stickEnd(); lid = null; if (G.charging) { G.charging = false; G.charge = 0; } if (G.started && !uiOpen) openPause(); } });
+  window.addEventListener('blur', () => { stickEnd(); lid = null; });
+}
+let tuT = 0;
+function updateTouchUI() {
+  const now = performance.now(); if (now - tuT < 90) return; tuT = now;
+  const c = G.ctx || {}, a = $('tAct'), g = $('tGrab');
+  const al = c.act || '扫码', as = c.actSub || '', ak = al + '|' + as;
+  if (a.dataset.l !== ak) { a.dataset.l = ak; a.innerHTML = al + (as ? '<small>' + as + '</small>' : ''); }
+  a.classList.toggle('dim', !c.act);
+  const gl = c.grab || '抓/用'; if (g.dataset.l !== gl) { g.dataset.l = gl; g.textContent = gl; }
+  g.classList.toggle('dim', !c.grab);
+  $('tR').classList.toggle('hide', !c.price); $('tQ').classList.toggle('hide', !c.disc);
+  // 站住 lights up only when someone is in front of you
+  let near = false; if (!G.ride) { const f = new THREE.Vector3(); camera.getWorldDirection(f);
+    for (const cu of customers) { if (cu.state === 'leave' || cu.phys || cu.npc) continue; tmpV.copy(cu.g.position).setY(1.2).sub(camera.position); const d = tmpV.length(); if (d > 8) continue; if (tmpV.normalize().dot(f) > 0.9) { near = true; break; } } }
+  $('tF').classList.toggle('dim', !near); $('tF').classList.toggle('hide', !!G.ride);
 }
 setupTouch();
+$('helpTxt').innerHTML = TT($('helpTxt').innerHTML, HELP_TOUCH);
+$('pHelpTxt').innerHTML = $('helpTxt').innerHTML;
+if (touchOn) {
+  $('setTip').textContent = '灵敏度同样作用于手指滑动转视角。觉得晕就关掉「走路镜头晃动」，或开陀螺仪。';
+  $('edgeRow').style.display = 'none';
+  $('startBtn').querySelector('small').textContent = 'OPEN · 点我翻牌';
+  if (fsSupported()) $('fsBtn').style.display = '';
+}
+try { if (localStorage.getItem('cm_portrait') === '1') document.body.classList.add('portraitOK'); } catch (e) { }
+$('rotateGo').onclick = () => { document.body.classList.add('portraitOK'); try { localStorage.setItem('cm_portrait', '1'); } catch (e) { } fitView(); };
+$('fsBtn').onclick = () => { fsActive() ? exitFS() : goFS(!document.body.classList.contains('portraitOK')); };
+$('pFs').onclick = $('fsBtn').onclick;
+if (!fsSupported()) $('pFs').style.display = 'none';
+$('pResume').onclick = () => { closeOverlay(); };
+$('pMute').onclick = () => toggleMute();
+$('pHelp').onclick = () => $('pHelpTxt').classList.toggle('show');
+$('pSet').onclick = () => { closeOverlay(); G.setFromPause = true; $('setBtn').onclick({ stopPropagation() { } }); };
+$('helpClose').onclick = () => $('helpBox').classList.remove('show');
 function syncSet() { $('sensV').textContent = LOOK.sens.toFixed(1); $('sens').value = LOOK.sens; $('optSmooth').checked = LOOK.smooth; $('optBob').checked = LOOK.bob; $('optEdge').checked = LOOK.edge; $('optInvert').checked = LOOK.invert; $('optGyro').checked = LOOK.gyro; $('gyroRow').style.display = isTouch() ? 'block' : 'none'; }
 $('setBtn').onclick = e => { e.stopPropagation(); const p = $('setPanel'); const open = !p.classList.contains('show'); p.classList.toggle('show', open); uiOpen = open ? 'set' : (uiOpen === 'set' ? null : uiOpen); try { if (open && document.pointerLockElement) document.exitPointerLock(); } catch (er) { } syncSet(); };
-$('setClose').onclick = () => { $('setPanel').classList.remove('show'); if (uiOpen === 'set') uiOpen = null; G.lastMX = null; };
+$('setClose').onclick = () => { $('setPanel').classList.remove('show'); if (uiOpen === 'set') uiOpen = null; G.lastMX = null; if (G.setFromPause) { G.setFromPause = false; showOverlay('pause'); } };
 $('sens').oninput = e => { LOOK.sens = +e.target.value; syncSet(); };
 $('optSmooth').onchange = e => LOOK.smooth = e.target.checked; $('optBob').onchange = e => LOOK.bob = e.target.checked; $('optEdge').onchange = e => LOOK.edge = e.target.checked; $('optInvert').onchange = e => LOOK.invert = e.target.checked;
 $('optGyro').onchange = e => { LOOK.gyro = e.target.checked; if (LOOK.gyro) { gyro.a = null; gyroEnable(); } };
-$('startBtn').onclick = () => { initAudio(); gyroEnable(); tryLock(); G.started = true; closeOverlay(); startDay(); setHold(); };
+$('startBtn').onclick = () => { initAudio(); gyroEnable(); tryLock(); if (touchOn) goFS(!document.body.classList.contains('portraitOK')); document.body.classList.add('playing'); G.started = true; closeOverlay(); startDay(); setHold(); };
 $('helpBtn').onclick = () => $('helpBox').classList.toggle('show');
 $('nextDay').onclick = () => { G.day++; closeOverlay(); startDay(); };
 $('pcTabs').onclick = e => { const t = e.target.dataset && e.target.dataset.tab; if (t) { pcTab = t; renderPC(); } };
@@ -2370,7 +2771,7 @@ $('keypad').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 
 $('keypad').onclick = e => { const b = e.target.closest('button'); if (b) cardKey(b.dataset.k); };
 $('prMinus').onclick = () => adjPrice(-0.5); $('prPlus').onclick = () => adjPrice(0.5);
 addEventListener('keydown', e => { if (uiOpen === 'price') { if (e.code === 'ArrowLeft' || e.code === 'Minus') adjPrice(-0.5); if (e.code === 'ArrowRight' || e.code === 'Equal') adjPrice(0.5); } });
-$('mute').onclick = () => { initAudio(); muted = !muted; if (master) master.gain.value = muted ? 0 : 0.5; $('mute').textContent = muted ? '音效 关' : '音效 开'; };
+$('mute').onclick = () => toggleMute();
 S = newStats(); G.goals = [];
 showOverlay('start');
 })();

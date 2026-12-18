@@ -31,7 +31,7 @@ export function updateHUD() {
   const diff = G.money - money.shown;
   if (Math.abs(diff) > 0.05) { money.shown += diff * 0.35 + Math.sign(diff) * 0.1; if (Math.abs(G.money - money.shown) < 0.15) money.shown = G.money; $('money').className = diff > 0 ? 'up' : 'down'; }
   else { money.shown = G.money; $('money').className = ''; }
-  $('money').textContent = money.shown.toFixed(1);
+  $('money').textContent = money.shown.toFixed(2);
   let st = ''; for (let i = 1; i <= 5; i++) st += starSvg(G.rep >= i - 0.25 ? '#FFB938' : G.rep >= i - 0.75 ? '#FFE2A0' : '#fff');
   if ($('rep').dataset.v !== st) { $('rep').innerHTML = st; $('rep').dataset.v = st; }
   $('repN').textContent = '口碑 ' + G.rep.toFixed(1);

@@ -209,3 +209,13 @@ docs/images/v0.9/     v0.9 实机截图
 <div align="center">
 <sub>街角超市 · 用 Three.js 做的小游戏 · 欢迎提 Issue 和点子</sub>
 </div>
+
+### Opening Day / 开张事故 · 试玩分支
+
+- 新店从收银台开始：给学生扫一罐可乐，现金找零后，对门老板就会来“道喜”。
+- 喊住他、把被撞倒的可乐放回堆头，或什么都不管继续营业。没有必须完成的任务。
+- 钱箱和 POS 用整数分计算。街坊偶尔会说为什么去了对面，打烊小票汇总主要原因。
+- 中英切换在开始页和暂停菜单。手机监控仍显示实况，但会用较低的分辨率和更新频率。
+
+Start with one soda at the till. Stop the rival, rebuild the display, or ignore him and keep running your shop.
+Chinese / English can be switched in the start and pause menus. Run payment regressions with `node --test tests/money.test.mjs`.

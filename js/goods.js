@@ -1,3 +1,4 @@
+import { fromCents, toCents } from './money.js';
 // goods.js — v4 goods: expiry, discount stickers, requests, bin, cola pyramid, melting
 import * as THREE from 'three';
 import { SFX } from './audio.js';
@@ -58,12 +59,12 @@ export function dayFresh() {
   let ex = 0, near = 0;
   for (const s of slots) for (const it of s.items) { refreshLook(it); const u = it.userData; if (!LIFE[u.type]) continue; if (u.exp < G.day) ex++; else if (u.exp - G.day <= 1 && !u.disc) near++; }
   if (ex) setTimeout(() => toast('昨晚有 ' + ex + ' 件商品过期发霉了，拿下来扔进垃圾桶', 'warn'), 2600);
-  if (near) setTimeout(() => toast('有 ' + near + ' 件临期商品，' + TT('对准货架按 Q 贴半价', '对准货架点「半价」')), 3600);
+  if (near) setTimeout(() => { if (!G.opening) toast('有 ' + near + ' 件临期商品，' + TT('对准货架按 Q 贴半价', '对准货架点「半价」')); }, 3600);
 }
 export function inspectExpired() {
   let n = 0; for (const s of slots) for (const it of s.items) if (it.userData.exp < G.day) n++;
   if (!n) return;
-  if (Math.random() < 0.55) { const fine = 30 + 10 * n; G.money = r1(G.money - fine); G.rep -= 0.15; banner('卫生抽查！', '发现 ' + n + ' 件过期品，罚款 ¥' + fine); SFX.alarm(); }
+  if (Math.random() < 0.55) { const fine = 30 + 10 * n; G.money = fromCents(toCents(G.money - fine)); G.rep -= 0.15; banner('卫生抽查！', '发现 ' + n + ' 件过期品，罚款 ¥' + fine); SFX.alarm(); }
   else toast('货架上还有 ' + n + ' 件过期品，小心抽查', 'warn');
 }
 // ---------- requests ----------
@@ -78,7 +79,7 @@ export function fulfill(c, b, how) {
   if (b.exp < G.day) { say(c, '🤢', 2); G.rep -= 0.1; toast('给了顾客过期的' + P[t].n + '，被嫌弃了'); if (how === 'hand') dropGrab(); return false; }
   removeBody(b);
   c.basket.push(t); (c.muls = c.muls || []).push(b.disc ? 0.5 : 1); c.ask = null; c.bubble.visible = false; c.bubbleT = 0; c.pat = c.patMax = c.d.pat;
-  const tip = how === 'catch' ? 3 : 1; G.money = r1(G.money + tip); S.revenue += tip; S.tips = (S.tips || 0) + tip; G.rep += 0.05;
+  const tip = how === 'catch' ? 3 : 1; G.money = fromCents(toCents(G.money + tip)); S.revenue += tip; S.tips = (S.tips || 0) + tip; G.rep += 0.05;
   setMood(c, 'happy'); say(c, how === 'catch' ? '🤩' : '😊', 1.6); floatText(how === 'catch' ? '接住了！' : '递到手上', null, '小费 +' + fmt(tip)); SFX.good();
   if (how === 'catch') ach('catch');
   c.state = 'enter'; c.path = []; nextTarget(c); return true;
@@ -98,9 +99,9 @@ export function binned(b) {
   if (b.exp < G.day) { S.binned = (S.binned || 0) + 1; toast('过期' + P[b.type].n + '处理掉了', 'good'); }
   else toast('好好的' + P[b.type].n + '扔进垃圾桶了');
 }
-export function collapsePyr(v) {
+export function collapsePyr(v, opening = false) {
   const n = pyr.items.length;
-  while (pyr.items.length) { const it = pyr.items.pop(); looseItem(it, 'cola', new THREE.Vector3(v.x * 0.25 + rnd(-2, 2), rnd(1, 3.5), v.z * 0.25 + rnd(-2, 2))); }
+  while (pyr.items.length) { const it = pyr.items.pop(); const b = looseItem(it, 'cola', new THREE.Vector3(v.x * 0.25 + rnd(-2, 2), rnd(1, 3.5), v.z * 0.25 + rnd(-2, 2))); if (opening) b.openingCan = true; }
   G.pyrDone = 0; banner('堆头塌了！', n + ' 罐可乐滚了一地'); chaos(8); SFX.thud(); setTimeout(SFX.thud, 120);
 }
 export function physHooks(b) {

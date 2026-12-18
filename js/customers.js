@@ -121,7 +121,7 @@ export function spawnCustomer(type, preset, how) {
   customers.push(c); c.path = [V(1.5, 8.0), V(1.5, 4.5)];
   if (!G.silent) S.cust = (S.cust || 0) + 1;
   if (how === 'cross') { c.g.position.set(1, 0, 18.4); c.path = [V(1, 17.4), V(1.5, 13), V(1.5, 8.0), V(1.5, 4.5)]; say(c, '😤', 2); }
-  if (!G.silent && type !== 'thief' && type !== 'infl' && how !== 'cross' && Math.random() < 0.2) setupAsk(c);
+  if (!G.silent && type !== 'thief' && type !== 'infl' && how !== 'cross' && how !== 'opening' && Math.random() < 0.2) setupAsk(c);
   if (!G.silent) SFX.chime();
   if (type === 'infl' && !G.silent) toast('📸 网红来探店了！服务好她能带火你的店');
   return c;
@@ -168,8 +168,8 @@ export function refreshQueue() { queue.forEach((q, i) => { if (q.state === 'queu
 export function leave(c) { c.state = 'leave'; goTo(c, EXIT); }
 export function removeFromQueue(c) { const i = queue.indexOf(c); if (i >= 0) queue.splice(i, 1); refreshQueue(); }
 export function serve(c) {
-  c.state = 'served'; c.total = 0; c.scanned = 0; c.belt = [];
-  if (gumSlot.items.length && Math.random() < 0.35) { takeFromSlot(gumSlot); c.basket.push('gum'); (c.muls = c.muls || []).push(1); }
+  c.state = 'served'; c.total = 0; c.totalCents = 0; c.scanned = 0; c.belt = [];
+  if (!c.opening && gumSlot.items.length && Math.random() < 0.35) { takeFromSlot(gumSlot); c.basket.push('gum'); (c.muls = c.muls || []).push(1); }
   c.basket.forEach((t, i) => {
     const it = makeItem(t); it.position.set(-5.88 + rnd(-0.08, 0.08), 1.07, 4.35 - i * 0.24); it.rotation.y = rnd(-0.6, 0.6);
     it.userData = { kind: 'belt', type: t, c, mul: (c.muls && c.muls[i]) || 1 }; scene.add(it); pickables.push(it); c.belt.push(it);

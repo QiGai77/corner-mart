@@ -1,3 +1,4 @@
+import { fromCents, toCents } from './money.js';
 // physics.js — v3 physics: bodies, throwing, chaos, ragdoll customers
 import * as THREE from 'three';
 import { SFX } from './audio.js';
@@ -28,7 +29,7 @@ export const ACH = {
   slip: ['小心地滑', '顾客踩到饮料滑倒'], chaos: ['混乱之王', '混乱值爆表'],
 };
 export function ach(id) { if (G.ach[id]) return; G.ach[id] = 1; setTimeout(() => { banner('成就：' + ACH[id][0], ACH[id][1]); SFX.good(); }, 400); }
-export function chaos(n) { const before = G.chaos; G.chaos = Math.min(100, G.chaos + n); if (before < 60 && G.chaos >= 60) toast('店里有点乱了，小心卫生检查', 'warn'); if (G.chaos >= 100) { ach('chaos'); G.chaos = 45; G.money = r1(G.money - 100); G.rep -= 0.2; banner('卫生检查！', '店里太乱，罚款 ¥100'); SFX.alarm(); } }
+export function chaos(n) { const before = G.chaos; G.chaos = Math.min(100, G.chaos + n); if (before < 60 && G.chaos >= 60) toast('店里有点乱了，小心卫生检查', 'warn'); if (G.chaos >= 100) { ach('chaos'); G.chaos = 45; G.money = fromCents(toCents(G.money - 100)); G.rep -= 0.2; banner('卫生检查！', '店里太乱，罚款 ¥100'); SFX.alarm(); } }
 export function wrapPhys(inner, cy) { const g = new THREE.Group(); g.position.copy(inner.position); g.position.y += cy; g.quaternion.copy(inner.quaternion); inner.position.set(0, -cy, 0); inner.quaternion.identity(); g.add(inner); scene.add(g); return g; }
 export function makeBody(obj, kind, o) { const b = Object.assign({ obj, kind, vel: new THREE.Vector3(), spin: new THREE.Vector3(), r: 0.12, bounce: 0.35, rest: false, held: false, thrown: false, air: 0 }, o); obj.userData.body = b; bodies.push(b); return b; }
 export function unpick(o) { const i = pickables.indexOf(o); if (i >= 0) pickables.splice(i, 1); }
@@ -56,7 +57,7 @@ export function breakItem(b, why) {
   const p = b.obj.position.clone(), col = BREAK[b.type];
   for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ color: col })); s.scale.setScalar(rnd(0.05, 0.1)); s.position.copy(p); scene.add(s); parts.push({ s, v: new THREE.Vector3(rnd(-2.5, 2.5), rnd(1.5, 4), rnd(-2.5, 2.5)), life: 0.8 }); }
   if (p.z < 6.5) { const m = new THREE.Mesh(new THREE.CircleGeometry(rnd(0.35, 0.55), 18), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.75, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(p.x, 0.012, p.z); m.scale.setScalar(0.2); scene.add(m); tween(0.3, k => m.scale.setScalar(0.2 + k * 0.8)); puddles.push({ m, x: p.x, z: p.z, t: 45 }); }
-  removeBody(b); SFX.glass(); G.money = r1(G.money - P[b.type].cost); S.broken = (S.broken || 0) + 1; chaos(5);
+  removeBody(b); SFX.glass(); G.money = fromCents(toCents(G.money - P[b.type].cost)); S.broken = (S.broken || 0) + 1; chaos(5);
   floatText('-' + fmt(P[b.type].cost), '#FF9A8A', P[b.type].n + (why || '摔碎了')); if (S.broken >= 5) ach('butter');
 }
 export function burstBox(b) { const n = Math.min(b.count, 5); const types = []; for (let i = 0; i < n; i++) types.push(b.type); spill(b.obj.position, types, 3); b.count -= n; chaos(4); SFX.thud(); toast('箱子摔开了，撒了一地'); if (b.count <= 0) removeBody(b); }
@@ -235,7 +236,7 @@ export function updateGrab(dt) {
 export function updateChaos(dt) {
   G.chaos = Math.max(0, G.chaos - dt * 1.2);
   const cb = $('chaosBar'); if (cb) { cb.style.width = G.chaos.toFixed(0) + '%'; cb.parentNode.parentNode.className = G.chaos > 60 ? 'hot' : ''; }
-  if (G.policeT > 0) { G.policeT -= dt; if (G.policeT <= 0) { G.policeT = -1; G.money = r1(G.money - 80); G.rep -= 0.1; banner('警察来了', '扔顾客罚款 ¥80'); SFX.alarm(); } }
+  if (G.policeT > 0) { G.policeT -= dt; if (G.policeT <= 0) { G.policeT = -1; G.money = fromCents(toCents(G.money - 80)); G.rep -= 0.1; banner('警察来了', '扔顾客罚款 ¥80'); SFX.alarm(); } }
 }
 
 // one-time setup, called from main.js in the original start-up order

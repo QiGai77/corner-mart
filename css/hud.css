@@ -115,3 +115,11 @@ kbd{display:inline-block;min-width:34px;text-align:center;background:var(--cream
 #cctv .rec{position:absolute;right:10px;top:10px;width:12px;height:12px;border-radius:50%;background:#E5533D;animation:blink 1s steps(1) infinite}
 #keys{bottom:22px}
 #charge{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:none;background:conic-gradient(#E5533D var(--p),rgba(255,255,255,.35) 0);-webkit-mask:radial-gradient(circle,transparent 22px,#000 23px);mask:radial-gradient(circle,transparent 22px,#000 23px);filter:drop-shadow(0 0 2px #3B2A20)}
+
+/* Opening-day task note: a single optional prompt, never over the reticle. */
+#openingNote{position:fixed;z-index:9;pointer-events:none;left:24px;top:calc(232px + env(safe-area-inset-top,0px));width:max-content;max-width:min(27vw,320px);padding:9px 14px 10px;border:2px solid #3b2a20;border-radius:7px;background:#fff3ca;color:#3b2a20;box-shadow:3px 4px 0 #3b2a20;font:700 13px/1.4 var(--fb)}
+#openingNote[hidden],body:has(.ovl.show) #openingNote{display:none}
+#openingNote b{display:block;color:#923e2f;font:900 11px/1.1 var(--fm);letter-spacing:.09em;margin-bottom:4px}
+#openingNote span{display:block}
+@media(max-width:780px){#openingNote{left:50%;transform:translateX(-50%);top:calc(72px + env(safe-area-inset-top,0px));max-width:53vw;font-size:12px;padding:6px 8px}}
+@media(max-height:470px) and (orientation:landscape){#openingNote{left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top,0px));max-width:37vw}}

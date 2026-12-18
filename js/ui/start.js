@@ -2,6 +2,7 @@
 import { SFX, initAudio } from '../audio.js';
 import { gyroEnable, tryLock } from '../controls.js';
 import { startDay } from '../day.js';
+import { beginOpening } from '../opening.js';
 import { setHold } from '../interact.js';
 import { RV } from '../rival.js';
 import { autoSave, canSave, clearSave, loadGame, readSave } from '../save.js';
@@ -11,13 +12,14 @@ import { toast } from './hud.js';
 import { closeOverlay, showOverlay } from './overlay.js';
 import { $ } from '../util.js';
 
-export function beginPlay() {
-  initAudio(); gyroEnable(); tryLock(); if (touchOn) goFS(!document.body.classList.contains('portraitOK'));
-  document.body.classList.add('playing'); G.started = true; closeOverlay(); startDay(); setHold();
+export function beginPlay(fresh = true) {
+  initAudio(); gyroEnable();
+  if (touchOn) goFS(!document.body.classList.contains('portraitOK')); else tryLock();
+  document.body.classList.add('playing'); G.started = true; closeOverlay(); startDay(); if (fresh) beginOpening(); setHold();
   if (!canSave) setTimeout(() => toast('这个浏览器存不了档，进度只在这次有效', 'warn'), 2600);
 }
 export let SV;
-export function continueGame() { const s = readSave(); if (!s) { beginPlay(); return; } try { loadGame(s); } catch (e) { console.warn('load failed', e); } beginPlay(); }
+export function continueGame() { const s = readSave(); if (!s) { beginPlay(); return; } try { loadGame(s); } catch (e) { console.warn('load failed', e); } beginPlay(false); }
 export function newGame() { clearSave(); SV = null; beginPlay(); }
 // 重来 / 读档 after a run: reload the page so the scene starts clean, then go straight in
 export function reboot(mode) { try { sessionStorage.setItem('cm_boot', mode); } catch (e) { } location.reload(); }

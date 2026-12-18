@@ -1,11 +1,13 @@
 // interact.js — aiming, prompts, primary / interact actions
 import * as THREE from 'three';
+import { lineCents } from './money.js';
+import { openingRestock, stopOpeningPrank } from './opening.js';
 import { SFX } from './audio.js';
 import { openPay, payFor } from './checkout.js';
 import { KN, TT, isTouch, stripEmo } from './copy.js';
 import { catchThief, customers, say, setMood, tmpV } from './customers.js';
 import { tween } from './fx.js';
-import { LIFE, fulfill, makePuddle, slotNote } from './goods.js';
+import { LIFE, fulfill, makePuddle, pyr, slotNote } from './goods.js';
 import { dropGrab, grabBody, grabCustomer, grabFromSlot, removeBody, unpick } from './physics.js';
 import { blocked, player } from './player.js';
 import { P } from './products.js';
@@ -80,7 +82,7 @@ export function updateAim() {
   $('cross').className = hot ? 'hot' : '';
 }
 export function primary() {
-  if (G.grab) { const gb = G.grab.b; if (gb.tool === 'mega') { useMega(); return; } if (gb.tool === 'gun') { useGun(); return; } if (gb.kind === 'item' && aim && aim.k === 'cust' && aim.o.userData.c.ask === gb.type) { fulfill(aim.o.userData.c, gb, 'hand'); return; } if (gb.kind === 'item' && aim && aim.k === 'slot' && addToSlot(aim.o.userData.slot, gb.type, true, gb.exp, gb.disc)) { removeBody(gb); G.grab = null; scanVM.visible = !G.hold; SFX.click(); } return; }
+  if (G.grab) { const gb = G.grab.b; if (gb.tool === 'mega') { useMega(); return; } if (gb.tool === 'gun') { useGun(); return; } if (gb.kind === 'item' && aim && aim.k === 'cust' && aim.o.userData.c.ask === gb.type) { fulfill(aim.o.userData.c, gb, 'hand'); return; } if (gb.kind === 'item' && aim && aim.k === 'slot' && addToSlot(aim.o.userData.slot, gb.type, true, gb.exp, gb.disc)) { if (gb.openingCan && aim.o.userData.slot === pyr) openingRestock(); removeBody(gb); G.grab = null; scanVM.visible = !G.hold; SFX.click(); } return; }
   if (!aim) return; const u = aim.o.userData;
   if (aim.k === 'belt' && !G.hold) {
     const it = aim.o, c = u.c; if (c.state !== 'served') return;
@@ -97,7 +99,7 @@ export function primary() {
 }
 export function scanItem(it, c) {
   const u = it.userData; u.scanned = true; unpick(it); SFX.beep();
-  c.total = r1(c.total + P[u.type].price * (u.mul || 1)); c.scanned++; drawReg(c.total, c.scanned + '/' + c.belt.length);
+  c.totalCents = (c.totalCents ?? 0) + lineCents(P[u.type].price, u.mul ?? 1); c.total = c.totalCents / 100; c.scanned++; drawReg(c.total, c.scanned + '/' + c.belt.length);
   const from = it.position.clone(), to = V(-5.75, 1.6).setY(1.07);
   tween(0.3, k => { it.position.lerpVectors(from, to, k); it.position.y += Math.sin(k * Math.PI) * 0.15; }, () => scene.remove(it));
   if (c.scanned === c.belt.length) setTimeout(() => { if (c.state === 'served' && !payFor) openPay(c); }, 450);
@@ -142,9 +144,14 @@ export function shout() {
   const loud = G.upg.loud, range = loud ? 14 : 8; let best = null, bd = loud ? 0.8 : 0.9;
   for (const c of customers) {
     if (c.state === 'leave' || c.phys || c.staff || c.rvisit || c.xriv) continue;
-    tmpV.copy(c.g.position).setY(1.2).sub(camera.position); const dist = tmpV.length(); if (dist > range) continue;
+    tmpV.copy(c.g.position).setY(1.2).sub(camera.position); const dist = tmpV.length();
+    // The first prank is deliberately playable from behind the counter.
+    if (c.rival && G.opening?.phase === 'approach' && c.state === 'rgo' && dist <= 13 &&
+        dist > 0 && tmpV.dot(f) / dist > 0.84 && stopOpeningPrank(c)) { SFX.good(); return; }
+    if (dist > range) continue;
     const dt = tmpV.normalize().dot(f); if (dt > bd) { bd = dt; best = c; }
   }
+  if (best && stopOpeningPrank(best)) { SFX.good(); return; }
   toast(loud ? '🗣️ 站——住——！' : '🗣️ 站住！');
   SFX.bad();
   if (loud) { let n = 0; for (const c of customers) if (c.chaser && !c.phys && c.g.position.distanceTo(player.pos) < range) { c.frozen = 3; say(c, '😨', 2); n++; } if (n) toast(n + ' 个大妈被你吼愣住了', 'good'); if (best && best.chaser) return; }

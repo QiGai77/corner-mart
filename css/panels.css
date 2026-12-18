@@ -100,10 +100,12 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .bill:hover{transform:translateY(-4px) rotate(-1deg)}
 .coin{border-radius:50%!important;aspect-ratio:1;justify-self:center;background:var(--c)!important;font:400 34px var(--fl)!important;box-shadow:0 6px 0 var(--ink)!important}
 .coin::before,.coin::after{display:none}
-.b100{--c:#E46A5E}.b50{--c:#5DBB72}.b20{--c:#9B7FD6}.b10{--c:#5AA7E8}.b5{--c:#B48A5A}.b1{--c:#E3B43C}.b0_5{--c:#D9A93A}
-#denoms .coinRow{grid-column:span 5;display:flex;gap:26px;justify-content:center;background:#4C545A;border:3px solid var(--ink);border-radius:12px;padding:12px}
+.b100{--c:#E46A5E}.b50{--c:#5DBB72}.b20{--c:#9B7FD6}.b10{--c:#5AA7E8}.b5{--c:#B48A5A}.b1{--c:#E3B43C}.b0_5{--c:#D9A93A}.b0_1{--c:#D6DADD}.b0_05{--c:#C59265}.b0_01{--c:#E5B089}
+#denoms .coinRow{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,2vw,18px);justify-items:center;background:#4C545A;border:3px solid var(--ink);border-radius:12px;padding:12px}
 .tray{padding:8px 14px;font:400 26px var(--fh);border-radius:6px;background:#FBF4E4;border:3px solid var(--ink);border-left:10px solid var(--c)}
-.tray.b1,.tray.b0_5{border-radius:50%;width:54px;height:54px;display:flex;align-items:center;justify-content:center;background:var(--c);border-left:3px solid var(--ink);font:24px var(--fl)}
+.tray.cashCoin{border-radius:50%;width:54px;height:54px;display:flex;align-items:center;justify-content:center;background:var(--c);border-left:3px solid var(--ink);font:24px var(--fl)}
+#denoms .coin{max-width:100%;width:min(96px,100%)}
+.tray sup{padding-left:2px;font:700 .56em var(--fm)}
 #cGiven.ok{color:#9CFFB0}#cGiven.over{color:#FF9A8A}
 .payTip{position:absolute;right:6%;top:6%;background:var(--paper);border:3px solid var(--ink);padding:10px 16px;font-size:20px;transform:rotate(4deg)}
 /* card terminal */

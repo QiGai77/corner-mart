@@ -1,3 +1,4 @@
+import { fromCents, toCents } from './money.js';
 // staff.js — v0.9 staff: 理货员 / 收银员
 import { SFX, tone } from './audio.js';
 import { payFor } from './checkout.js';
@@ -83,7 +84,7 @@ export function cashierTick(c, dt) {
   if (cc.path.length) return; cc.faceA = -Math.PI / 2;
   cc.lane2T -= dt; if (cc.lane2T > 0) return;
   const tot = r1(cc.basket.reduce((a, t, i) => a + P[t].price * ((cc.muls && cc.muls[i]) || 1), 0));
-  G.money = r1(G.money + tot); S.revenue += tot; S.lane2 = (S.lane2 || 0) + 1; tone(1320, 0.1, 'triangle', 0.08);
+  G.money = fromCents(toCents(G.money + tot)); S.revenue += tot; S.lane2 = (S.lane2 || 0) + 1; tone(1320, 0.1, 'triangle', 0.08);
   finishCustomer(cc, true); c.cur = null; c.workT = 1.2;
   if (Math.random() < 0.12) staffSlack(c);
 }

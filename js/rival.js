@@ -8,6 +8,7 @@ import { P, lineLv, lineOpen, makeItem } from './products.js';
 import { LVS, UPG, rentOf } from './shop/upgrades.js';
 import { G, S } from './state.js';
 import { toast } from './ui/hud.js';
+import { word } from './ui/language.js';
 import { V, clamp, pick, r1, rnd } from './util.js';
 import { M, canvasTex, redraw, scene } from './world/scene.js';
 import { drawTag, floor, itemPos, shelfAccept, slots } from './world/store.js';
@@ -95,12 +96,50 @@ export function genWants(type) {
 }
 export // the store holds more shoppers as it grows (扩建 adds aisle room: +1 per level)
 const storeFull = () => customers.filter(c => !c.ped && !c.npc).length >= 11 + (G.lv - 1);
+const LEAK_COPY = {
+  stock: ['缺货', 'Out of stock', '你家缺货，我去对面找找。', 'You’re out of stock. I’ll check across the street.', '先补最常缺的货。', 'Restock the items people most often miss.'],
+  price: ['价格', 'Price', '对面便宜一点，我去那边。', 'It’s cheaper across the street.', '先挑一件热卖品试调价。', 'Try repricing one popular item.'],
+  queue: ['排队', 'Queue', '排队好长，我先去对面。', 'That queue is long. I’ll try next door.', '先清收银台的队，忙不过来再加员工。', 'Clear the checkout line or hire help.'],
+  rep: ['口碑', 'Reputation', '隔壁街坊都说对面不错。', 'The neighbours recommend the other shop.', '找对零钱、清理临期架上的过期货。', 'Get change right and clear expired food.'],
+  promo: ['宣传', 'Promotion', '对面门口在搞活动。', 'They’re running a promotion across the street.', '试试发传单或摆一个堆头。', 'Try handing out flyers or building a display.'],
+  store: ['店铺设施', 'Store upgrades', '对面店里东西多，我去看看。', 'That shop has more to offer. I’ll have a look.', '升级前先看当前客流和现金。', 'Check foot traffic and cash before upgrading.'],
+  side: ['离得近', 'Distance', '我正好在对面这边。', 'I’m already on this side of the street.', '不必为这类客人降价。', 'No need to cut prices for this.'],
+  other: ['随手选店', 'Personal choice', '今天想换家店逛逛。', 'I feel like trying the other shop today.', '不是每一次流失都有经营问题。', 'Not every lost shopper needs a fix.'],
+};
+function logLeak(key) {
+  S.leaks ??= {};
+  S.leaks[key] = (S.leaks[key] || 0) + 1;
+}
+export function leakReceipt() {
+  const ranks = Object.entries(S.leaks || {}).sort((a,b) => b[1] - a[1]).slice(0,3);
+  if (!ranks.length) return '';
+  return `<section class="leakSlip"><h4>${word('街坊去哪了','Where did they go?')}</h4><p>${word('去对面的顾客 · 按当时最明显的差距估算','Shoppers who chose the rival, grouped by the largest observed disadvantage')}</p><ul>${ranks.map(([key, n]) => `<li><span>${word(LEAK_COPY[key][0], LEAK_COPY[key][1])}</span><b>${n}</b></li>`).join('')}</ul><p>${word(LEAK_COPY[ranks[0][0]][4], LEAK_COPY[ranks[0][0]][5])}</p></section><div class="dash"></div>`;
+}
 export function marketShopper() {
   const type = pickType(), wants = genWants(type), side = Math.random() < 0.5 ? 'near' : 'far';
-  if (Math.random() < pMe(wants, side)) { if (!storeFull()) { spawnCustomer(type, wants); return; } S.full = (S.full || 0) + 1; }
-  if (!RV.dead) rivalWalkIn(type, wants, side);
+  // Use the same decision and traffic cap as before. Attribute only while open.
+  const full = storeFull(), chooseUs = Math.random() < pMe(wants, side);
+  if (chooseUs && !full) { spawnCustomer(type, wants); return; }
+  if (chooseUs && full) S.full = (S.full || 0) + 1;
+  if (RV.dead) return;
+  let key = null;
+  if (G.open) {
+    if (chooseUs && full) key = 'queue';
+    else {
+      const { f } = storeScores(wants, side);
+      const largest = Object.entries(f).sort((a,b) => (b[1][1] - b[1][0]) - (a[1][1] - a[1][0]))[0];
+      key = largest[1][1] - largest[1][0] > .001 ? largest[0] : 'other';
+    }
+    logLeak(key);
+  }
+  const shopper = rivalWalkIn(type, wants, side);
+  if (shopper && key && side === 'near' && performance.now() - (G.lastLeakToast ?? -Infinity) >= 13000) {
+    G.lastLeakToast = performance.now();
+    const [,,zh,en] = LEAK_COPY[key];
+    toast(word('街坊：' + zh, 'Shopper: ' + en));
+  }
 }
-// you can see them cross the street and walk into his door; the sale happens at his door, so banana peels / throwing them cost him
+// The sale still happens as the shopper reaches the rival's door.
 export function rivalWalkIn(type, wants, side) {
   if (customers.filter(c => c.rvisit).length >= 7) { rivalVisit(type, wants); return; }
   G.silent = 1; const c = spawnCustomer(type); G.silent = 0;
@@ -108,6 +147,7 @@ export function rivalWalkIn(type, wants, side) {
   const x = pick([-1, 1]) * rnd(5, 13);
   if (side === 'far') { c.g.position.set(x, 0, rnd(17.1, 17.8)); c.path = [V(1, 17.5), V(1, 19.6)]; }
   else { c.g.position.set(x, 0, rnd(7.8, 8.8)); c.path = [V(1.5, 8.6), V(1.5, 13), V(1, 17.4), V(1, 19.6)]; }
+  return c;
 }
 export function rivalVisit(type, wants, viaCross) {
   if (RV.dead) return;
@@ -138,7 +178,7 @@ export function crossOver(type, wants) {
 }
 // ---------- his daily routine ----------
 export const lastShare = () => G.hist.length ? G.hist[G.hist.length - 1].sh / 100 : 0.35;
-export function laterToast(t, kind, ms) { setTimeout(() => { if (G.started) toast(t, kind); }, ms || 3000); }
+export function laterToast(t, kind, ms) { setTimeout(() => { if (G.started && !G.opening) toast(t, kind); }, ms || 3000); }
 export function rivalMorning() {
   if (RV.dead) { RV.dirty = true; return; }
   const myShare = lastShare();
@@ -179,7 +219,7 @@ export function rivalShop() {
   const reserve = 1300;
   for (let guard = 0; guard < 1; guard++) { // at most one big purchase a day
     const nx = LVS[RV.lv + 1];
-    if (nx && RV.rep >= nx.rep && RV.money >= nx.cost + reserve) { RV.money -= nx.cost; RV.dayCost += nx.cost; RV.lv++; laterToast('对面 7-Twelve 升到 Lv' + RV.lv + '（' + nx.st + '）', 'warn', 3800); continue; }
+    if (nx && RV.rep >= nx.rep && RV.money >= nx.cost + reserve) { RV.money -= nx.cost; RV.dayCost += nx.cost; RV.lv++; laterToast(word('对面 7-Twelve 升到 Lv' + RV.lv + '（' + nx.st + '）', '7-Twelve upgraded to Lv' + RV.lv), 'warn', 3800); continue; }
     const u = RV_PRI.map(id => UPG.find(x => x.id === id)).find(u => !RV.upg[u.id] && u.lv <= RV.lv && RV.money >= u.cost + reserve);
     if (!u) break;
     RV.money -= u.cost; RV.dayCost += u.cost; RV.upg[u.id] = 1; if (u.id === 'deco') RV.rep = Math.min(5, RV.rep + 0.3);

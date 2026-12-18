@@ -1,6 +1,8 @@
+import { fromCents, toCents } from '../money.js';
 // world/street.js — v5 street: buildings, cars, pigeons, dog, peds, pranks, tools, cart riding, rival boss
 import * as THREE from 'three';
 import { SFX, tone } from '../audio.js';
+import { openingSpill } from '../opening.js';
 import { payFor } from '../checkout.js';
 import { LOOK, applyView } from '../controls.js';
 import { TT } from '../copy.js';
@@ -61,7 +63,7 @@ export const TOOL_O = { banana: { r: 0.08 }, flyer: { r: 0.1 }, mega: { r: 0.14 
 export function spawnTool(id, pos) { const t = TOOLS.find(x => x.id === id); const b = makeProp(TOOL_MESH[id], t.n.replace(/ ×\d+/, ''), pos, Object.assign({}, TOOL_O[id])); b.tool = id; if (id === 'flyer') b.uses = 10; b.rest = false; return b; }
 export function buyTool(id) {
   const t = TOOLS.find(x => x.id === id); if (G.money < t.cost) { toast('钱不够了'); SFX.bad(); return; }
-  G.money = r1(G.money - t.cost); S.cost += t.cost; SFX.good();
+  G.money = fromCents(toCents(G.money - t.cost)); S.cost += t.cost; SFX.good();
   const n = id === 'banana' ? 3 : 1; for (let i = 0; i < n; i++) spawnTool(id, new THREE.Vector3(-7.0 + rnd(-0.2, 0.2), 1.4 + i * 0.2, -8.55));
   toast(t.n.replace(/ ×\d+/, '') + '放在电脑桌上了', 'good'); renderPC();
 }
@@ -203,7 +205,15 @@ export function spawnRival() {
   box(0.5, 0.5, 0.05, 0xff8a3d, 0, 0.85, 0.36, 0.02, c.g, false);
   G.rival = c; G.rivalT = rnd(50, 80); return c;
 }
+export function sendRivalHome(c) {
+  c.state = 'rback'; c.path = rivalPath(true, c);
+}
+
 export function doPrank(c) {
+  if (c.prank === 'opening' && G.opening?.phase === 'approach' && pyr?.items.length) {
+    collapsePyr(new THREE.Vector3(1, 0, 1), true); openingSpill();
+    say(c, '😏', 2.5); sendRivalHome(c); return;
+  }
   if (c.prank === 'pyr' && pyr && pyr.items.length) { collapsePyr(new THREE.Vector3(1, 0, 1)); banner('对面老板推倒了你的堆头！', '去他店里报复回来'); }
   else if (c.prank === 'poster' && !G.poster) {
     makePoster();
@@ -298,7 +308,7 @@ export function updateStreet(dt) {
       let scare = Math.hypot(player.pos.x - p.x, player.pos.z - p.z) < 2.6;
       if (!scare) for (const b of bodies) if (!b.rest && !b.held && Math.hypot(b.obj.position.x - p.x, b.obj.position.z - p.z) < 2) { scare = true; break; }
       if (!scare && dog && Math.hypot(dog.g.position.x - p.x, dog.g.position.z - p.z) < 1.5) scare = true;
-      if (scare) { for (const q of pigeons) if (!q.fly && Math.hypot(q.g.position.x - p.x, q.g.position.z - p.z) < 4) { q.fly = 1; q.v.set(rnd(-3, 3), rnd(4, 6), rnd(-3, 3)); q.back = rnd(14, 22); } tone(1800, 0.25, 'triangle', 0.03, 0, 2600); if (!G.ach.pigeon) ach('pigeon'); }
+      if (scare) { for (const q of pigeons) if (!q.fly && Math.hypot(q.g.position.x - p.x, q.g.position.z - p.z) < 4) { q.fly = 1; q.v.set(rnd(-3, 3), rnd(4, 6), rnd(-3, 3)); q.back = rnd(14, 22); } tone(1800, 0.25, 'triangle', 0.03, 0, 2600); if (!G.ach.pigeon && isOut()) ach('pigeon'); }
     } else {
       pg.v.y += 1.5 * dt; p.addScaledVector(pg.v, dt); pg.g.rotation.z = Math.sin(t * 30) * 0.5; pg.back -= dt;
       if (pg.back <= 0) { pg.fly = 0; p.set(pg.home.x, 0.08, pg.home.z); pg.g.rotation.set(0, rnd(0, 6.28), 0); }
@@ -328,10 +338,10 @@ export function updateStreet(dt) {
   }
   // 城管
   G.cgT = (G.cgT || 0) - dt; G.cgChk = (G.cgChk || 0) - dt;
-  if (G.cgChk <= 0) { G.cgChk = 2; const junk = bodies.filter(b => (b.kind === 'item' || b.kind === 'box') && b.rest && b.obj.position.z > 6.8); if (junk.length > 14 && G.cgT <= 0) { G.cgT = 90; junk.forEach(removeBody); G.money = r1(G.money - 60); banner('城管来了！', '街上乱扔东西，罚款 ¥60，全收走了'); SFX.alarm(); } }
+  if (G.cgChk <= 0) { G.cgChk = 2; const junk = bodies.filter(b => (b.kind === 'item' || b.kind === 'box') && b.rest && b.obj.position.z > 6.8); if (junk.length > 14 && G.cgT <= 0) { G.cgT = 90; junk.forEach(removeBody); G.money = fromCents(toCents(G.money - 60)); banner('城管来了！', '街上乱扔东西，罚款 ¥60，全收走了'); SFX.alarm(); } }
   // self checkout
   const q = queue[0];
-  if (G.upg.selfpay && q && q.state === 'served' && !payFor && !nearCounter()) { q.selfT = (q.selfT || 0) + dt; if (q.selfT > 8) { const tot = q.basket.reduce((a, t2, i) => a + P[t2].price * ((q.muls && q.muls[i]) || 1), 0); G.money = r1(G.money + tot * 0.9); S.revenue += tot * 0.9; removeBelt(q); finishCustomer(q, true); toast('自助收银机结了一单 +' + fmt(tot * 0.9)); } }
+  if (G.upg.selfpay && q && q.state === 'served' && !payFor && !nearCounter()) { q.selfT = (q.selfT || 0) + dt; if (q.selfT > 8) { const tot = q.basket.reduce((a, t2, i) => a + P[t2].price * ((q.muls && q.muls[i]) || 1), 0); G.money = fromCents(toCents(G.money + tot * 0.9)); S.revenue += tot * 0.9; removeBelt(q); finishCustomer(q, true); toast('自助收银机结了一单 +' + fmt(tot * 0.9)); } }
   // timers & HUD
   if (G.megaT > 0) G.megaT -= dt; if (G.gunT > 0) G.gunT -= dt;
   const out = isOut(); if ((G.wasOut || false) !== out) { G.wasOut = out; $('cctv').style.display = out ? 'block' : 'none'; document.body.classList.toggle('out', out); setCctvRect(null); }

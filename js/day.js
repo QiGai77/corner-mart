@@ -1,12 +1,13 @@
 // day.js — day cycle: start, market arrivals, 打烊结算, lighting
 import * as THREE from 'three';
 import { SFX, tone } from './audio.js';
+import { clearOpening, updateOpening } from './opening.js';
 import { payFor } from './checkout.js';
 import { stripEmo } from './copy.js';
 import { customers, removeCustomer, spawnCustomer } from './customers.js';
 import { dayFresh, inspectExpired } from './goods.js';
 import { ACH } from './physics.js';
-import { RV, applyRivalDead, marketShopper, rivalEvening, rivalMorning, rivalVisit, storeFull } from './rival.js';
+import { RV, applyRivalDead, leakReceipt, marketShopper, rivalEvening, rivalMorning, rivalVisit, storeFull } from './rival.js';
 import { saveGame } from './save.js';
 import { rentOf, wagesOf } from './shop/upgrades.js';
 import { G, GOALS, S, newStats, setS } from './state.js';
@@ -20,7 +21,7 @@ import { isOut, v5Day } from './world/street.js';
 
 // ---------- day ----------
 export function startDay() {
-  setS(newStats()); G.time = 7 * 60; G.open = false; G.prep = true; G.closedForDay = false; G.outage = 0; G.fakeDone = false; G.spawnT = 2; G.mktT = 1.5; G.closing = false;
+  clearOpening(); setS(newStats()); G.time = 7 * 60; G.open = false; G.prep = true; G.closedForDay = false; G.outage = 0; G.fakeDone = false; G.spawnT = 2; G.mktT = 1.5; G.closing = false;
   rivalMorning();
   const pool = GOALS.slice(); G.goals = []; for (let i = 0; i < 3; i++) G.goals.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   G.event = G.day >= 2 && Math.random() < 0.75 ? pick(['rain', 'outage', 'infl', 'fake']) : null;
@@ -30,17 +31,18 @@ export function startDay() {
   $('rain').style.display = G.event === 'rain' ? 'block' : 'none';
   drawOpen(); updateHUD();
   G.goalSeen = {}; G.rushShown = {}; G.chaos = 0; G.policeT = -1; G.pyrDone = 0; dayFresh(); v5Day();
-  if (G.started) setTimeout(() => banner('第 ' + G.day + ' 天', G.event ? stripEmo(EV[G.event]).split('：')[0] : '去门口翻牌开门'), 200);
+  if (G.started) setTimeout(() => !G.opening && banner('第 ' + G.day + ' 天', G.event ? stripEmo(EV[G.event]).split('：')[0] : '去门口翻牌开门'), 200);
   if (G.event) setTimeout(() => toast(EV[G.event]), 1600);
 }
 export function endDay() {
+  clearOpening();
   // shoppers still on their way to 7-Twelve get counted before the books close
   for (const c of customers.slice()) { if (c.state === 'rvisit') { rivalVisit(c.type, c.rvisit); removeCustomer(c); } else if (c.state === 'xrival') { rivalVisit(c.type, c.missed || [], true); removeCustomer(c); } }
   const rvRev = r1(RV.dayRev), rvAlive = !RV.dead;
   G.rivalWin = rvAlive && S.revenue > rvRev; if (G.rivalWin) G.money += 50;
   rivalEvening();
   G.closedForDay = true; G.open = false; drawOpen();
-  const rent = rentOf(G.lv, G.day), wage = wagesOf(G.upg); G.money = r1(G.money - rent - wage);
+  const rent = rentOf(G.lv, G.day), wage = wagesOf(G.upg); G.money = Math.round((G.money - rent - wage) * 100) / 100;
   let gb = 0;
   const goalRes = G.goals.map(g => { const ok = g.ok(S); if (ok) { G.money += 60; gb += 60; G.rep += 0.1; } return `<li><span class="bx" style="width:22px;height:22px;border:2.5px solid #3B2A20;border-radius:4px;position:relative;flex:none">${ok ? checkSvg.replace('<svg ', '<svg style="position:absolute;left:-2px;top:-10px;width:30px;height:30px;overflow:visible" ') : crossSvg.replace('<svg ', '<svg style="position:absolute;left:-4px;top:-4px;width:26px;height:26px" ')}</span>${g.t}<b>${ok ? '+60.00' : '—'}</b></li>`; }).join('');
   // market share & history
@@ -55,7 +57,7 @@ export function endDay() {
   }
   let rvDown = false; if (rvAlive && RV.debtDays >= 2) { rvDown = true; applyRivalDead(); G.won = true; }
   G.lossDays = G.money < 0 ? G.lossDays + 1 : 0; G.over = G.lossDays >= 2; G.winPending = rvDown && !G.over;
-  const profit = r1(S.revenue - S.cost - rent - wage + gb + (G.rivalWin ? 50 : 0) + duelBonus);
+  const profit = Math.round((S.revenue - S.cost - rent - wage + gb + (G.rivalWin ? 50 : 0) + duelBonus) * 100) / 100;
   let st = ''; for (let i = 1; i <= 5; i++) st += starSvg(G.rep >= i - 0.25 ? '#FFB938' : '#fff').replace('<svg ', '<svg style="width:26px;height:26px" ');
   const now = new Date(); const ds = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const pc = v => Math.round(v * 100) + '%', mine = share, vs = rvAlive || rvDown ? `<div class="vs"><div class="vh"><span></span><b>街角</b><b>7-Twelve</b></div>
@@ -68,7 +70,7 @@ export function endDay() {
   <div class="rows"><span>营业额</span><b>+ ${S.revenue.toFixed(2)}</b>${S.tips ? `<span>（含小费）</span><b>${S.tips.toFixed(2)}</b>` : ''}<span>进货 / 升级</span><b>- ${S.cost.toFixed(2)}</b><span>房租水电</span><b>- ${rent.toFixed(2)}</b>${wage ? `<span>员工工资</span><b>- ${wage.toFixed(2)}</b>` : ''}<span>目标奖励</span><b>+ ${gb.toFixed(2)}</b>${G.rivalWin ? '<span>赢过对面</span><b>+ 50.00</b>' : ''}${duelBonus ? '<span>周对决奖金</span><b>+ 300.00</b>' : ''}</div><div class="dash"></div>
   <div class="rows"><span class="big" style="color:${profit >= 0 ? '#2E9E5B' : '#E5533D'}">今日利润</span><b class="big" style="color:${profit >= 0 ? '#2E9E5B' : '#E5533D'}">${profit >= 0 ? '+' : ''} ${profit.toFixed(2)}</b><span>现金余额</span><b class="${G.money < 0 ? 'neg' : ''}">${G.money.toFixed(2)}</b></div><div class="dash"></div>
   ${G.lossDays === 1 ? '<div class="warnline">现金是负数！明天打烊还为负就破产</div><div class="dash"></div>' : ''}
-  <div style="font:400 24px var(--fh)">对面 7-Twelve</div>${vs}${duel}
+  <div style="font:400 24px var(--fh)">对面 7-Twelve</div>${vs}${duel}${leakReceipt()}
   <div class="rows"><span>服务顾客</span><b>${S.served} 人</b><span class="${S.lost ? 'neg' : ''}">流失顾客</span><b class="${S.lost ? 'neg' : ''}">${S.lost} 人</b><span class="${S.toRival ? 'neg' : ''}">没货跑去对面</span><b class="${S.toRival ? 'neg' : ''}">${S.toRival || 0} 人</b><span>从对面抢来</span><b>${S.crossIn || 0} 人</b><span class="${S.changeErr ? 'neg' : ''}">找零失误</span><b class="${S.changeErr ? 'neg' : ''}">${S.changeErr} 次</b><span>抓到小偷</span><b>${S.caught}</b><span>被偷走</span><b>${S.stolen}</b><span>扔飞顾客</span><b>${S.thrown || 0}</b><span class="${S.broken ? 'neg' : ''}">摔碎商品</span><b class="${S.broken ? 'neg' : ''}">${S.broken || 0}</b><span>成就</span><b>${Object.keys(G.ach).length}/${Object.keys(ACH).length}</b></div><div class="dash"></div>
   <div style="font:400 24px var(--fh)">今日目标</div><ul class="gl">${goalRes}</ul><div class="dash"></div>
   <div style="display:flex;justify-content:space-between;align-items:center;font-size:20px"><span>口碑</span><span>${st}</span></div>
@@ -82,6 +84,7 @@ export function pickType() {
   let tot = 0; for (const k in w) tot += w[k]; let r = Math.random() * tot; for (const k in w) { r -= w[k]; if (r <= 0) return k; } return 'student';
 }
 export function updateDay(dt) {
+  updateOpening(dt);
   if (G.prep || G.closedForDay) return;
   G.time += dt * 2;
   const h = G.time / 60;

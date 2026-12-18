@@ -107,7 +107,7 @@ export function updateTouchUI() {
   $('tR').classList.toggle('hide', !c.price); $('tQ').classList.toggle('hide', !c.disc);
   // 站住 lights up only when someone is in front of you
   let near = false; if (!G.ride) { const f = new THREE.Vector3(); camera.getWorldDirection(f);
-    for (const cu of customers) { if (cu.state === 'leave' || cu.phys || cu.npc) continue; tmpV.copy(cu.g.position).setY(1.2).sub(camera.position); const d = tmpV.length(); if (d > 8) continue; if (tmpV.normalize().dot(f) > 0.9) { near = true; break; } } }
+    for (const cu of customers) { if (cu.state === 'leave' || cu.phys || (cu.npc && !(cu.rival && cu.prank === 'opening' && cu.state === 'rgo'))) continue; tmpV.copy(cu.g.position).setY(1.2).sub(camera.position); const d = tmpV.length(); const prank = cu.rival && G.opening?.phase === 'approach'; if (d > (prank ? 13 : 8)) continue; if (tmpV.normalize().dot(f) > (prank ? 0.84 : 0.9)) { near = true; break; } } }
   $('tF').classList.toggle('dim', !near); $('tF').classList.toggle('hide', !!G.ride);
 }
 

@@ -79,3 +79,6 @@
   .tabs{flex-wrap:wrap}.tabs .sp{display:none}#pcMoney{width:100%;order:-1}
   .tabs button{padding:6px 8px;font-size:13px}
 }
+
+.leakSlip{margin:8px 0 13px;padding:10px 12px;border:1px solid #d8b282;background:#fff6dc;border-radius:5px;color:#3b2a20;text-align:left}
+.leakSlip h4{margin:0 0 4px;font-size:1.05em}.leakSlip p{margin:4px 0;font-size:.78em}.leakSlip ul{list-style:none;margin:6px 0;padding:0}.leakSlip li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #d8b282;padding:2px 0}

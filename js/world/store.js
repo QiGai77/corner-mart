@@ -1,3 +1,4 @@
+import { bi } from '../ui/language.js';
 // world/store.js — the store: shell, shelves & slots, fridge, checkout, storeroom, boxes, opening stock
 import * as THREE from 'three';
 import { tween } from '../fx.js';
@@ -32,7 +33,7 @@ export function front(x1, x2) {
 export const doorGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 2.6), new THREE.MeshBasicMaterial({ color: 0xdff5ff, transparent: true, opacity: 0.25 }));
 export let signTex;
 export let openTex;
-export function drawOpen() { redraw(openTex, g => { g.fillStyle = G.open ? '#9fd8c2' : '#f28c6b'; g.beginPath(); g.roundRect(6, 6, 244, 116, 24); g.fill(); g.lineWidth = 8; g.strokeStyle = '#4a3426'; g.stroke(); g.fillStyle = '#4a3426'; g.font = '900 56px "PingFang SC","Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(G.open ? '营业中' : '休息中', 128, 68); }); }
+export function drawOpen() { redraw(openTex, g => { g.fillStyle = G.open ? '#9fd8c2' : '#f28c6b'; g.beginPath(); g.roundRect(6, 6, 244, 116, 24); g.fill(); g.lineWidth = 8; g.strokeStyle = '#4a3426'; g.stroke(); g.fillStyle = '#4a3426'; g.font = bi('900 56px', '900 46px') + ' "PingFang SC","Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(G.open ? bi('营业中', 'OPEN') : bi('休息中', 'CLOSED'), 128, 68, 225); }); }
 export let openSign;
 
 // posters & plants
@@ -101,7 +102,14 @@ export const register = new THREE.Group();
 export let drawer;
 export const keyCols = [0xf28c6b, 0x9fd8c2, 0xf7d774, 0xffffff, 0x8fb8ff];
 export let regTex;
-export function drawReg(v, label = '') { redraw(regTex, g => { g.fillStyle = '#20352c'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#8dffb5'; g.font = '900 52px monospace'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(fmt(v), 244, 54); g.font = '700 20px sans-serif'; g.textAlign = 'left'; g.fillText(label, 10, 18); }); }
+let lastRegister = [0, '欢迎光临'];
+function translateRegister(label) {
+  const names = { '学生': 'Student', '上班族': 'Office worker', '大妈': 'Auntie', '熊孩子': 'Brat', '网红': 'Influencer', '小偷': 'Shoplifter' };
+  const basket = label.match(/^(.+) · (\d+)件$/);
+  if (basket) return (names[basket[1]] || 'Shopper') + ' · ' + basket[2] + ' items';
+  return label === '欢迎光临' ? 'Welcome!' : label === '谢谢惠顾' ? 'Thank you!' : label;
+}
+export function drawReg(v, label = '') { lastRegister = [v, label]; redraw(regTex, g => { g.fillStyle = '#20352c'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#8dffb5'; g.font = '900 52px monospace'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText('¥' + Number(v).toFixed(2), 244, 54); g.font = '700 20px sans-serif'; g.textAlign = 'left'; g.fillText(bi(label, translateRegister(label)), 10, 18, 236); }); }
 export let regScreen;
 export let regHit;
 export const term = new THREE.Group();
@@ -163,6 +171,7 @@ doorGlass.position.set(1.5, 1.3, 6.55);
   signTex = canvasTex(512, 128, g => { g.fillStyle = '#f28c6b'; g.beginPath(); g.roundRect(4, 4, 504, 120, 30); g.fill(); g.lineWidth = 8; g.strokeStyle = '#4a3426'; g.stroke(); g.fillStyle = '#fff8ec'; g.font = '900 72px "PingFang SC","Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('街角超市', 256, 68); });
 plane(2.6, 0.65, signTex, 1.5, 2.95, 6.3, Math.PI);
   openTex = canvasTex(256, 128);
+  addEventListener('cm-languagechange', () => { drawOpen(); drawReg(...lastRegister); });
   openSign = plane(0.7, 0.35, openTex, 1.5, 1.75, 6.35, Math.PI);
 openSign.userData = { kind: 'sign' };
  pickables.push(openSign);

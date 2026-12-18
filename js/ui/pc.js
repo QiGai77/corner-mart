@@ -1,3 +1,4 @@
+import { fromCents, toCents } from '../money.js';
 // ui/pc.js — CRT computer: 进货 / 升级 / 道具 / 对手
 import { SFX } from '../audio.js';
 import { TT } from '../copy.js';
@@ -74,6 +75,6 @@ export function histHtml() {
 export function buy(k) {
   if (!lineOpen(k)) { toast(G.lv < lineLv(k) ? '店铺 Lv' + lineLv(k) + ' 才能卖' + P[k].n : '先装冷冻柜'); SFX.bad(); return; }
   const cost = r1(P[k].cost * 12); if (G.money < cost) { toast('钱不够了'); SFX.bad(); return; }
-  G.money = r1(G.money - cost); S.cost += cost; G.orders.push({ type: k, eta: 10 }); SFX.good(); renderPC();
+  G.money = fromCents(toCents(G.money - cost)); S.cost += cost; G.orders.push({ type: k, eta: 10 }); SFX.good(); renderPC();
   if (G.tut === 0) nextTut();
 }

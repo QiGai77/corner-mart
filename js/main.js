@@ -18,6 +18,7 @@ import { init as tutorialInit } from './ui/tutorial.js';
 import { init as loopInit } from './loop.js';
 import { init as touchInit } from './touch.js';
 import { init as wiringInit } from './ui/wiring.js';
+import { initLanguage } from './ui/language.js';
 import { init as startInit } from './ui/start.js';
 import { loop } from './loop.js';
 import { v09World } from './shop/upgrades.js';
@@ -52,6 +53,7 @@ requestAnimationFrame(loop);
 touchInit();
 wiringInit();
 startInit();
+initLanguage();
 // fresh stats, start screen, and the 重来 / 读档 shortcut used after a game-over reload
 setS(newStats()); G.goals = [];
 showOverlay('start');

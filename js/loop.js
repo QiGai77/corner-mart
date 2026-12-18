@@ -18,6 +18,7 @@ import { ordersHtml, renderPC } from './ui/pc.js';
 import { updateTut } from './ui/tutorial.js';
 import { $, fmt } from './util.js';
 import { vm } from './viewmodel.js';
+import { drawCctv, invalidateCctv } from './world/cctv.js';
 import { camera, cctvRect, renderer, scene, setCctvRect } from './world/scene.js';
 import { spawnBox } from './world/store.js';
 import { camCCTV, isOut, rideUpdate, updateStreet } from './world/street.js';
@@ -48,8 +49,14 @@ export function loop(now) {
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life -= dt; p.v.y -= 9 * dt; p.s.position.addScaledVector(p.v, dt); p.s.material.opacity = Math.min(1, p.life * 2); if (p.life <= 0) { scene.remove(p.s); parts.splice(i, 1); } }
   renderer.render(scene, camera);
   if (G.started && isOut() && G.upg.cctv && camCCTV && renderer.setScissorTest) {
-    if (!cctvRect || !cctvRect.w) { const el = $('cctv'), r = el.getBoundingClientRect(), bw = el.clientLeft || 0; setCctvRect({ x: Math.round(r.left + bw), y: Math.round(innerHeight - r.bottom + bw), w: Math.round(r.width - bw * 2), h: Math.round(r.height - bw * 2) }); if (camCCTV.aspect !== cctvRect.w / cctvRect.h && cctvRect.h > 0) { camCCTV.aspect = cctvRect.w / cctvRect.h; camCCTV.updateProjectionMatrix(); } }
-    const { w, h, x, y } = cctvRect; if (w > 0 && h > 0) { renderer.setScissorTest(true); renderer.setScissor(x, y, w, h); renderer.setViewport(x, y, w, h); renderer.render(scene, camCCTV); renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); } }
+    if (!cctvRect || !cctvRect.w) {
+      const el = $('cctv'), r = el.getBoundingClientRect(), bw = el.clientLeft || 0;
+      setCctvRect({ x: Math.round(r.left + bw), y: Math.round(innerHeight - r.bottom + bw), w: Math.round(r.width - bw * 2), h: Math.round(r.height - bw * 2) });
+    }
+    drawCctv(renderer, scene, camCCTV, cctvRect, now, touchOn);
+  } else {
+    invalidateCctv();
+  }
 }
 
 // one-time setup, called from main.js in the original start-up order

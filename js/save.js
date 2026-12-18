@@ -25,7 +25,7 @@ export function snapshot(nextDay) {
   for (const b of bodies) if (b.kind === 'box' && b.count > 0) bx.push([b.type, b.count, ex(b.exp)]);
   const prices = {}; for (const k in P) prices[k] = P[k].price;
   const rv = Object.assign({}, RV); delete rv.inside; delete rv.dirty;
-  return { v: 1, at: Date.now(), day: nextDay ? G.day + 1 : G.day, money: r1(G.money), rep: r1(G.rep * 100) / 100, lv: G.lv, upg: Object.assign({}, G.upg), ach: Object.assign({}, G.ach), tut: G.tut, lossDays: G.lossDays, hist: G.hist.slice(-30), poster: !!G.poster, anger: G.rivalAnger || 0, won: !!G.won, prices, shelves, boxes: bx, rv };
+  return { v: 1, at: Date.now(), day: nextDay ? G.day + 1 : G.day, money: Math.round(G.money * 100) / 100, rep: r1(G.rep * 100) / 100, lv: G.lv, upg: Object.assign({}, G.upg), ach: Object.assign({}, G.ach), tut: G.tut, lossDays: G.lossDays, hist: G.hist.slice(-30), poster: !!G.poster, anger: G.rivalAnger || 0, won: !!G.won, prices, shelves, boxes: bx, rv };
 }
 export function saveGame(nextDay) {
   if (!canSave || !G.started || G.over) return false;

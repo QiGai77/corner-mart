@@ -1,3 +1,5 @@
+import { fromCents, toCents } from '../money.js';
+import { bi } from '../ui/language.js';
 // shop/upgrades.js — store levels (Lv1-5), upgrade tree, rent, level visuals
 import * as THREE from 'three';
 import { SFX } from '../audio.js';
@@ -52,15 +54,15 @@ export function drawSign() {
     const lv = G.lv, bg = lv >= 5 ? '#F2C14E' : lv >= 4 ? '#E5533D' : '#f28c6b';
     g.fillStyle = bg; g.beginPath(); g.roundRect(4, 4, 504, 120, 30); g.fill(); g.lineWidth = 8; g.strokeStyle = '#4a3426'; g.stroke();
     if (lv >= 2) { g.setLineDash([10, 10]); g.lineWidth = 4; g.strokeStyle = '#FFE9A8'; g.beginPath(); g.roundRect(16, 16, 480, 96, 22); g.stroke(); g.setLineDash([]); }
-    g.fillStyle = lv >= 5 ? '#4a3426' : '#fff8ec'; g.font = '900 68px "PingFang SC","Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('街角超市', 240, 66);
-    g.font = '900 22px sans-serif'; g.fillStyle = lv >= 5 ? '#E5533D' : '#FFE9A8'; g.fillText('★'.repeat(lv), 444, 40); if (lv >= 2) g.fillText(LVS[lv].st, 444, 92);
+    g.fillStyle = lv >= 5 ? '#4a3426' : '#fff8ec'; g.font = '900 68px "PingFang SC","Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(bi('街角超市', 'CORNER MART'), 240, 66, 400);
+    g.font = '900 22px sans-serif'; g.fillStyle = lv >= 5 ? '#E5533D' : '#FFE9A8'; g.fillText('★'.repeat(lv), 444, 40); if (lv >= 2) g.fillText(bi(LVS[lv].st, ({ 2: 'SIGN', 3: 'ANNEX', 4: 'LIGHTBOX', 5: 'FLAGSHIP' })[lv]), 444, 92, 90);
   });
 }
 export function v09World() {
   // 扩建 tarp over the third shelf row until Lv3
   const tt = canvasTex(512, 180, g => { g.fillStyle = '#E9D3A8'; g.fillRect(0, 0, 512, 180); for (let x = -180; x < 512; x += 60) { g.fillStyle = '#F2C14E'; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 30, 0); g.lineTo(x + 30 + 40, 26); g.lineTo(x + 40, 26); g.fill(); g.beginPath(); g.moveTo(x, 154); g.lineTo(x + 30, 154); g.lineTo(x + 70, 180); g.lineTo(x + 40, 180); g.fill(); } g.fillStyle = '#3B2A20'; g.font = '900 60px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('扩建中 · Lv3 开放', 256, 92); });
   tarp = new THREE.Mesh(new THREE.BoxGeometry(1.14, 1.98, 5.62), new THREE.MeshToonMaterial({ map: tt, gradientMap: grad })); tarp.position.set(5, 0.99, -1.5); scene.add(tarp);
-  drawSign(); setRV(newRival()); rivalFillStart(); drawRivalSign(); rivalShelves();
+  drawSign(); addEventListener('cm-languagechange', drawSign); setRV(newRival()); rivalFillStart(); drawRivalSign(); rivalShelves();
 }
 export function setLevel(lv, silent) {
   G.lv = lv; if (tarp) tarp.visible = lv < 3; drawSign();
@@ -91,7 +93,7 @@ export function buyUpg(id) {
   const u = UPG.find(x => x.id === id); if (!u || G.upg[id]) return;
   if (G.lv < u.lv) { toast('店铺 Lv' + u.lv + ' 才能装'); SFX.bad(); return; }
   if (G.money < u.cost) { toast('钱不够了'); SFX.bad(); return; }
-  G.money = r1(G.money - u.cost); S.cost += u.cost; SFX.cash(); applyUpg(id);
+  G.money = fromCents(toCents(G.money - u.cost)); S.cost += u.cost; SFX.cash(); applyUpg(id);
   if (id === 'deco') G.rep += 0.5;
   toast(u.n + (u.cat === '员工' ? ' 上岗了' : ' 已升级'), 'good'); renderPC();
 }
@@ -99,5 +101,5 @@ export function buyLevel() {
   const nx = LVS[G.lv + 1]; if (!nx) return;
   if (G.rep < nx.rep) { toast('口碑要到 ' + nx.rep + ' 才能升级'); SFX.bad(); return; }
   if (G.money < nx.cost) { toast('钱不够了'); SFX.bad(); return; }
-  G.money = r1(G.money - nx.cost); S.cost += nx.cost; SFX.cash(); setLevel(G.lv + 1); banner('店铺升到 Lv' + G.lv, nx.n); renderPC();
+  G.money = fromCents(toCents(G.money - nx.cost)); S.cost += nx.cost; SFX.cash(); setLevel(G.lv + 1); banner('店铺升到 Lv' + G.lv, nx.n); renderPC();
 }

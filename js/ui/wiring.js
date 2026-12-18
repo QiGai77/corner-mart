@@ -4,6 +4,7 @@ import { cardKey, cashConfirm, fakeCheck, payGiven, renderCash } from '../checko
 import { LOOK, gyro, gyroEnable } from '../controls.js';
 import { TT, isTouch } from '../copy.js';
 import { startDay } from '../day.js';
+import { CASH_BILLS, CASH_COINS, cashClass, cashLabel } from '../money.js';
 import { buyLevel, buyUpg } from '../shop/upgrades.js';
 import { G } from '../state.js';
 import { HELP_TOUCH, exitFS, fsActive, fsSupported, goFS, toggleMute, touchOn } from '../touch.js';
@@ -50,8 +51,9 @@ $('nextDay').onclick = () => { if (G.over) { showOver(); return; } if (G.winPend
 $('pcTabs').onclick = e => { const t = e.target.dataset && e.target.dataset.tab; if (t) { setPcTab(t); renderPC(); $('pcBody').scrollTop = 0; } };
 $('pcBody').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.buy) buy(b.dataset.buy); if (b.dataset.upg) buyUpg(b.dataset.upg); if (b.dataset.lv) buyLevel(); if (b.dataset.tool) buyTool(b.dataset.tool); };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeOverlay);
-$('denoms').innerHTML = [100, 50, 20, 10, 5].map(d => `<button class="bill b${d}" data-d="${d}"><span>${d}</span></button>`).join('') + '<div class="coinRow">' + [1, 0.5].map(d => `<button class="bill coin b${String(d).replace('.', '_')}" data-d="${d}"><span>${d < 1 ? '5角' : '1元'}</span></button>`).join('') + '</div>';
-$('denoms').onclick = e => { const b = e.target.closest('button'); if (!b) return; payGiven.push(+b.dataset.d); SFX.key(); renderCash(); };
+const cashButton = (d, coin) => `<button type="button" class="bill ${coin ? 'coin ' : ''}${cashClass(d)}" data-d="${d}" aria-label="${cashLabel(d)}"><span>${coin ? cashLabel(d) : d / 100}</span></button>`;
+$('denoms').innerHTML = CASH_BILLS.map(d => cashButton(d, false)).join('') + '<div class="coinRow">' + CASH_COINS.map(d => cashButton(d, true)).join('') + '</div>';
+$('denoms').onclick = e => { const b = e.target.closest('button[data-d]'); if (!b) return; payGiven.push(+b.dataset.d); SFX.key(); renderCash(); };
 $('cUndo').onclick = () => { payGiven.pop(); renderCash(); };
 $('cOk').onclick = cashConfirm;
 $('cFake').onclick = fakeCheck;
